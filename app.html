@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Maker</title>
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --panel: #13141f; --line: #25273a; --text: #eef0ff; --dim: #9298b8; --violet: #7c4dff; --lime: #c6ff3d; --pink: #ff3d81; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: radial-gradient(900px 500px at 80% -10%, #7c4dff2e, transparent), var(--bg); color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #0a0a12ee; backdrop-filter: blur(8px); z-index: 5; }
+  .logo { font-weight: 800; font-size: 20px; margin-right: auto; } .logo b { color: var(--lime); }
+  input, textarea, select { width: 100%; background: #0e0f19; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--violet); border-color: transparent; }
+  #tool { width: 260px; }
+  button { background: var(--violet); color: #fff; border: 0; border-radius: 10px; padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .1s, filter .15s; }
+  button:hover:not(:disabled) { filter: brightness(1.15); } button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  button.go { background: var(--lime); color: #101400; font-size: 17px; width: 100%; padding: 15px; }
+  button.ghost { background: transparent; border: 1px solid var(--line); }
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: auto; padding: 24px 28px; }
+  nav h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+  nav button { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); margin-bottom: 8px; text-transform: capitalize; }
+  nav button.on { border-color: var(--violet); background: #7c4dff33; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+  .side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; }
+  .scene { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; }
+  .tag { font-size: 12px; font-weight: 700; color: var(--lime); text-transform: uppercase; } .tag b { display: block; font-size: 26px; color: var(--dim); }
+  .scene label { display: block; font-size: 12px; color: var(--dim); margin: 8px 0 3px; } .scene label:first-child { margin-top: 0; }
+  .score { display: inline-block; padding: 4px 14px; border-radius: 30px; font-weight: 800; background: #c6ff3d22; color: var(--lime); }
+  .score.low { background: #ff3d8122; color: var(--pink); }
+  #gallery { display: flex; gap: 10px; overflow-x: auto; } #gallery img { height: 140px; border-radius: 8px; border: 1px solid var(--line); }
+  .pick { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; display: block; }
+  #review p { white-space: pre-wrap; color: var(--dim); max-height: 220px; overflow-y: auto; }
+  video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 14px; margin-top: 10px; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--dim); } .empty strong { display: block; font-size: 24px; color: var(--text); margin-bottom: 6px; }
+  #progress { border-color: var(--violet); }
+  .head { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; } #clock { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .spin { width: 20px; height: 20px; border: 3px solid #7c4dff44; border-top-color: var(--lime); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bar { height: 10px; background: #0e0f19; border-radius: 10px; overflow: hidden; margin: 14px 0; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--lime)); border-radius: 10px; transition: width .6s; }
+  #steps { display: flex; flex-wrap: wrap; gap: 8px; }
+  #steps span { padding: 4px 12px; border-radius: 30px; border: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+  #steps span.done { border-color: #c6ff3d55; color: var(--lime); } #steps span.now { background: var(--violet); color: #fff; border-color: transparent; }
+  .banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; white-space: pre-wrap; background: #ff3d8122; border: 1px solid var(--pink); }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--lime); color: #101400; font-weight: 700; padding: 12px 22px; border-radius: 30px; box-shadow: 0 10px 40px #000a; z-index: 9; }
+  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
+  @media (max-width: 700px) { .shell { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } #tool { width: 100%; } .scene { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎬 Reel <b>Maker</b></div>
+  <input id="tool" placeholder="Tool ka naam, jaise RTK">
+  <button id="make">+ Nayi script</button>
+</header>
+
+<div class="shell">
+  <nav><h3>Meri reels</h3><div id="reels">Load ho raha hai...</div></nav>
+  <main>
+    <div id="offline" class="banner" hidden>Server band hai. reel-app.bat dobara kholo, page apne aap jud jayega.</div>
+    <div id="error" class="banner" hidden></div>
+
+    <div id="progress" class="panel" hidden>
+      <div class="head"><div class="spin"></div><span id="doing"></span><span id="clock"></span></div>
+      <div class="bar"><i id="fill"></i></div>
+      <div id="steps"></div>
+    </div>
+
+    <div id="empty" class="panel empty"><strong>Shuru karo</strong>Upar tool ka naam likho, ya baayein se koi reel kholo.</div>
+    <div id="loading" class="panel empty" hidden><strong>Khul rahi hai...</strong></div>
+
+    <div id="editor" class="cols" hidden>
+      <section>
+        <div class="panel" id="research" hidden><h2>Research: ye asli tasveerein mili</h2><div id="gallery"></div></div>
+        <div class="panel" id="review" hidden><h2>Reviewer <span id="score" class="score"></span></h2><p id="notes"></p></div>
+        <div class="panel">
+          <h2>Script</h2>
+          <div id="scenes"></div>
+          <button id="save" class="ghost">Badlaav save karo</button>
+        </div>
+        <div class="panel">
+          <h2>Script pasand nahi?</h2>
+          <textarea id="scriptFeedback" rows="2" placeholder="jaise: hook aur tez karo"></textarea>
+          <p><button id="rewrite">Dobara likho</button></p>
+        </div>
+      </section>
+      <aside class="side">
+        <div class="panel">
+          <button id="render" class="go">✓ Haan, video banao</button>
+          <div id="videoBox" hidden>
+            <p><select id="videos"></select></p>
+            <video id="player" controls playsinline preload="metadata"></video>
+            <p><textarea id="videoFeedback" rows="2" placeholder="Video me kya badalna hai?"></textarea></p>
+            <button id="note" class="ghost">Feedback save karo</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null, script = null, dirty = false, wasBusy = false, busy = false, since = 0, shown = '', timer;
+
+async function api(url, method = 'GET', body) {
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : res.statusText);
+  return data;
+}
+function fail(message) { $('error').textContent = '✗ ' + message; $('error').hidden = !message; }
+function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => { $('toast').hidden = true; }, 3500); }
+const run = (fn) => async () => { try { fail(''); await fn(); } catch (e) { fail(e.message); } };
+function el(tag, props = {}, ...kids) { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; }
+
+function mark() { for (const b of $('reels').children) b.className = b.dataset.name === current ? 'on' : ''; }
+
+async function open(name) {
+  current = name; dirty = false; mark();
+  $('empty').hidden = true; $('editor').hidden = true; $('loading').hidden = false;
+  let data;
+  try { data = await api('/api/reel/' + name); } finally { $('loading').hidden = true; }
+  script = data.script;
+  const r = data.review;
+  const src = (file) => `/asset/${name}/${file}`;
+  $('research').hidden = !data.assets.length;
+  $('gallery').replaceChildren(...data.assets.map((a) => el('a', { href: src(a.file), target: '_blank', title: a.file + ': ' + a.desc }, el('img', { src: src(a.file), alt: a.desc }))));
+  $('review').hidden = !r;
+  if (r) {
+    $('score').textContent = `${r.score}/100` + (r.rewritten ? ' · iske baad dobara likhi' : '');
+    $('score').className = 'score' + (r.score < 85 ? ' low' : '');
+    $('notes').textContent = r.notes;
+  }
+  $('scenes').replaceChildren(...script.scenes.map((s, i) => {
+    const fields = el('div');
+    for (const [key, tag, label] of [['headline', 'input', 'Screen par badi line'], ['say', 'textarea', 'Awaaz'], ['caption', 'textarea', 'Caption']]) {
+      const field = el(tag, { value: s[key], rows: 2 });
+      field.oninput = () => { s[key] = field.value; dirty = true; };
+      fields.append(el('label', { textContent: label }), field);
+    }
+    if (s.visual === 'shot') {
+      const pick = el('select', {}, ...data.assets.map((a) => el('option', { value: a.file, textContent: `${a.file} (${a.kind})` })));
+      const img = el('img', { className: 'pick', src: src(s.asset) });
+      pick.value = s.asset;
+      pick.onchange = () => { s.asset = pick.value; img.src = src(s.asset); dirty = true; };
+      fields.append(el('label', { textContent: 'Video me ye tasveer dikhegi' }), pick, img);
+    }
+    return el('div', { className: 'scene' }, el('div', { className: 'tag' }, el('b', { textContent: i + 1 }), s.visual), fields);
+  }));
+  $('videoBox').hidden = !data.videos.length;
+  $('videos').replaceChildren(...data.videos.map((v, i) => el('option', { value: v, textContent: i ? v : v + ' (sabse nayi)' })));
+  $('editor').hidden = false;
+  play();
+}
+function play() { if ($('videos').value) $('player').src = `/video/${current}/${$('videos').value}`; }
+async function save() { if (dirty) { await api('/api/reel/' + current, 'PUT', script); dirty = false; } }
+
+/* kaam kahan pahuncha: server ki aakhri line se */
+function progress(job) {
+  const stage = job.msg.match(/^(\d)\/5/), frames = job.msg.match(/Rendered (\d+)\/(\d+)/), encoding = /Encoded/.test(job.msg);
+  const isVideo = stage || frames || encoding || /awaaz:/.test(job.msg) || shown === 'video';
+  shown = isVideo ? 'video' : 'script';
+  const steps = isVideo ? ['Awaaz', 'Captions', 'Tasveerein', 'Video'] : ['Research', 'Script likhna', 'Reviewer ki jaanch'];
+  let now = 0, pct = 8;
+  if (!isVideo) { if (/reviewer/i.test(job.msg)) { now = 2; pct = 70; } else if (/^research/.test(job.msg)) pct = 15; else { now = 1; pct = 40; } }
+  else if (frames) { now = 3; pct = 40 + Math.round(55 * frames[1] / frames[2]); }
+  else if (encoding) { now = 3; pct = 96; }
+  else if (stage) { now = [0, 0, 0, 1, 2, 3][stage[1]] ?? 0; pct = [5, 8, 12, 20, 30, 40][stage[1]] ?? 40; }
+  $('doing').textContent = `${job.slug}: ${isVideo ? 'video ban rahi hai' : 'script ban rahi hai'}` + (frames ? ` · frame ${frames[1]}/${frames[2]}` : '');
+  $('fill').style.width = Math.max(pct, parseFloat($('fill').style.width) || 0) + '%';
+  $('steps').replaceChildren(...steps.map((t, i) => el('span', { className: i < now ? 'done' : i === now ? 'now' : '', textContent: (i < now ? '✓ ' : '') + t })));
+}
+
+async function poll() {
+  let state;
+  try { state = await api('/api/state'); } catch { $('offline').hidden = false; return; }
+  $('offline').hidden = true;
+  const { job, reels } = state;
+  if ($('reels').dataset.list !== reels.join()) {
+    $('reels').dataset.list = reels.join();
+    $('reels').replaceChildren(...reels.map((name) => {
+      const b = el('button', { textContent: name });
+      b.dataset.name = name; b.onclick = run(() => open(name));
+      return b;
+    }));
+    mark();
+  }
+  busy = job.busy;
+  for (const id of ['make', 'save', 'rewrite', 'render']) $(id).disabled = busy;
+  $('progress').hidden = !busy;
+  if (busy) {
+    if (!wasBusy || !since) { since = Date.now(); shown = ''; $('fill').style.width = '0'; }
+    progress(job); tick();
+    wasBusy = true;
+  } else if (wasBusy) {
+    wasBusy = false; since = 0;
+    if (job.error) fail(job.error);
+    else {
+      toast('✓ Ban gaya');
+      if (reels.includes(job.slug)) await open(job.slug);
+    }
+  }
+}
+function tick() {
+  if (!busy || !since) return;
+  const s = Math.floor((Date.now() - since) / 1000);
+  $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+/* kaam shuru hote hi dikhe, agle poll ka intezaar na ho */
+async function started() { wasBusy = false; await poll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+$('make').onclick = run(async () => {
+  const text = $('tool').value.trim();
+  if (!text) { $('tool').focus(); return; }
+  const { slug } = await api('/api/script', 'POST', { text });
+  $('tool').value = '';
+  await started();
+  if (!busy) await open(slug);
+});
+$('tool').onkeydown = (e) => { if (e.key === 'Enter') $('make').click(); };
+$('videos').onchange = play;
+$('save').onclick = run(async () => { await save(); toast('✓ Save ho gaya'); });
+$('rewrite').onclick = run(async () => {
+  const text = $('scriptFeedback').value.trim();
+  if (!text) { $('scriptFeedback').focus(); return; }
+  await save();
+  await api(`/api/reel/${current}/feedback`, 'POST', { text, kind: 'script' });
+  $('scriptFeedback').value = '';
+  await started();
+});
+$('render').onclick = run(async () => {
+  await save();
+  await api(`/api/reel/${current}/render`, 'POST');
+  await started();
+});
+$('note').onclick = run(async () => {
+  const text = $('videoFeedback').value.trim();
+  if (!text) { $('videoFeedback').focus(); return; }
+  await api(`/api/reel/${current}/feedback`, 'POST', { text, kind: 'video' });
+  $('videoFeedback').value = '';
+  toast('✓ Save. Design badalne ke liye Claude Code me /reel likho');
+});
+
+/* error ko na mitao; ek poll khatam ho tabhi agla */
+let polling = false;
+async function loop() {
+  if (polling) return;
+  polling = true;
+  try { await poll(); } catch (e) { fail(e.message); } finally { polling = false; }
+}
+loop();
+setInterval(loop, 1500);
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

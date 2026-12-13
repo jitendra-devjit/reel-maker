@@ -1,0 +1,21 @@
+# Lessons (user ki pasand)
+
+- 2026-12-13: Static, fiki, common text/fonts wali reel nahi chahiye. Har scene me motion graphics, b-roll, sound effects, music, tez cuts.
+- 2026-12-13: Pehle 2 second me zordaar hook.
+- 2026-12-13: Awaaz bhari aur serious nahi; halki, joshili.
+- 2026-12-13: Tools needykit se khojo aur use karo.
+- 2026-12-13: v4 ka look, sound aur editing pasand aaya. Is style ko rakho.
+- Takneeki: Supertonic ko speed 1.2 par shabd dabte hain, 1.12 rakho. "Daawa hai, output ... kam!" jaisa kata vaakya kharab bola; poora vaakya likho.
+- 2026-12-14: Awaaz mithi, Indian accent wali ladki chahiye; "reel-mithi" chuni.
+- 2026-12-14: Awaaz me feeling chahiye, caption padhne jaisi nahi: eleven_v3 + mood tags + bolchaal wali script.
+- 2026-12-14: Shaant look (v12) pasand nahi aaya; v8 ka chamakdaar look hi rakho.
+- 2026-12-14: Kaam reel-agent se ho, baatein khud save ho taaki dobara na kehni padein; tokens bachao.
+- Takneeki: "open source" tabhi likho jab license sach me ho (RTK: Apache-2.0 + BUSL-1.1, to nahi).
+- 2026-12-14: Script weak thi. Script likhne aur review ke agent alag hon; review bina video mat banao.
+- 2026-12-14: Reel 1-2 minute ki; script dumdaar, kahani jaisi. Script behtar ho tabhi video.
+- 2026-12-14: Script seedhi: hook, tool + stars, problem, solution, use kaise, comment->DM, save/like/follow. Zyada lambi nahi. Visuals/editing/sound par poora zor.
+- 2026-12-14: v15 reel pasand aayi ("bilkul sahi"): isi look aur script kram ko aage base maano.
+- 2026-12-14 [ponytail, script]: are script thodi story telling sahi hai lekin professional bhi lakhni hai
+- 2026-12-14 [ponytail, video]: is me bg color or theme always dark hi hai kabhi light bhi ho or dark hi dark nahi or isme ponytail ka koi icon image nahi hai repo ka ss nahi hai icon ka nahi hai or research kari lekin uske ss nahi hai brolls nahi to maja nahi aya motion graphics strong karo, frame motion, editing strong karo or Ai voice likha hai vo remove karo or top pe simple ye tool ka name kyu likha hai or sari reels ek jesi hi thodhi bana ni hai thoda thoda sa improvements or difference or creativity honi chaiye na acchi images ho
+- 2026-12-14: app ka design accha chahiye aur har kaam ka loading/progress saaf dikhe (purana sada page vahiyat laga).
+- 2026-12-14: script se pehle tool ki research (README, docs, commands, screenshots); video me wahi asli tasveerein. Har video ek jaisi design me nahi.

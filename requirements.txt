@@ -1,0 +1,7 @@
+numpy
+requests
+fastapi==0.168.0
+uvicorn==0.56.0
+playwright==1.66.0
+faster-whisper==1.2.1
+supertonic==1.3.1
