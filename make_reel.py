@@ -231,7 +231,7 @@ def main():
     video, raw = out / f"reel-v{version}.mp4", out / "raw.mp4"
     subprocess.run(
         [shutil.which("npx"), "remotion", "render", "src/remotion/index.tsx", "Reel", str(raw),
-         f"--props={out / 'props.json'}", f"--public-dir={out}", "--concurrency=4"],
+         f"--props={out / 'props.json'}", f"--public-dir={out}", "--concurrency=4", "--gl=angle"],
         cwd=ROOT / "web", check=True,
     )
     # phone par poori awaaz: -14 LUFS
