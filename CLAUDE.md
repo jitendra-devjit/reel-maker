@@ -13,3 +13,4 @@ Faceless Hinglish reels (needykit ke tech tools) banane aur YouTube + Instagram 
 - User se Hinglish me, chhote jawab.
 - Token bachao: poori file ke bajay zaroori hissa padho; subagent tabhi jab user bole.
 - Post/upload se pehle user ki haan. Keys sirf `.env` me.
+- GitHub public repo hai (jitendra-devjit/reel-maker): har improvement ke baad commit + push; pehle dekho koi key ya niji cheez to nahi. Live deploy bina pooche nahi.
