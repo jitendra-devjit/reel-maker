@@ -14,7 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
+from director import FORMATS, direct
 from research import research
+from trends import refresh as refresh_trends
 from voice import join, synthesizer
 
 ROOT = Path(__file__).resolve().parent
@@ -45,11 +47,10 @@ headline 2-4 shabd. Sirf neeche di jaankari; number ya dawa apne se mat banao. N
 
 def guides():
     """Video ke niyam aur user ki ab tak ki pasand: har nayi script inhe padhti hai."""
-    parts = [(ROOT / f).read_text(encoding="utf-8") for f in ("docs/script-guide.md", "docs/reel-craft.md", "lessons.md") if (ROOT / f).exists()]
+    parts = [(ROOT / f).read_text(encoding="utf-8")[-3500:] if f == "lessons.md" else (ROOT / f).read_text(encoding="utf-8")[:3500] for f in ("docs/script-guide.md", "docs/reel-craft.md", "docs/trends.md", "lessons.md") if (ROOT / f).exists()]
     return "In niyamon aur user ki pasand ko maano:\n" + "\n".join(parts) + "\nTool ki jaankari:\n"
 
 
-STYLES = ["neon", "sunset", "ocean", "matrix"]
 VISUALS = {"hook", "shot", "repo", "stars", "chat", "flow", "terminal", "stat", "verdict", "command", "gain", "comment", "cta"}
 
 
@@ -75,14 +76,6 @@ def brief(data):
     )
 
 
-def next_style():
-    """Sabse kam use hua look, taaki lagataar reels ek jaisi na lagein."""
-    used = []
-    for f in (ROOT / "out").glob("*/script.json"):
-        used.append(json.loads(f.read_text(encoding="utf-8")).get("style", "neon"))
-    return min(STYLES, key=used.count)
-
-
 def check_script(data, folder=None):
     if not data.get("tool") or not str(data.get("link", "")).startswith("https://") or not data.get("scenes"):
         raise ValueError("script me tool, https link aur scenes chahiye")
@@ -101,13 +94,18 @@ def check_script(data, folder=None):
 def write_script(topic, path, feedback=None):
     found = research(topic, path.parent)
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    prompt = PROMPT + guides() + brief(found)
+    try:
+        refresh_trends()  # purani ho to khud nayi; fail ho to script rukti nahi
+    except Exception as e:
+        print("trends nahi mile:", str(e)[:120])
+    style, fmt = (old.get("style"), old.get("format")) if old.get("style") and old.get("format") else direct(brief(found))
+    prompt = PROMPT + f"\nIs reel ka format: {fmt}: {FORMATS[fmt]}\n" + guides() + brief(found)
     if feedback:
         prompt += "\n\nPurani script:\n" + path.read_text(encoding="utf-8") + "\nIs feedback ke hisaab se sudhaaro:\n" + feedback
     data = claude(prompt)
     if slug(data.get("tool", "")) != "rtk":
         data["scenes"] = [s for s in data.get("scenes", []) if s.get("visual") != "gain"]
-    data["style"] = old.get("style") or next_style()
+    data["style"], data["format"] = style, fmt
     check_script(data, path.parent)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -1,0 +1,12 @@
+[
+  {"name": "motionmaxxing", "repo": "Tejashmakwana/motionmaxxing", "commit": "8c8ec0f", "license": "see repo LICENSE", "files": ["SKILL.md", "references/judgment.md"], "use": "director ka nazariya, 'kabhi mat bhejo' list"},
+  {"name": "cinetic", "repo": "Leonxlnx/cinetic", "commit": "9525231", "license": "MIT", "files": ["skills/cinetic/SKILL.md"], "use": "film ka dhaancha aur directing"},
+  {"name": "anidoodle", "repo": "alexgreensh/anidoodle", "commit": "4c782c8", "license": "Apache-2.0", "files": ["skills/anidoodle/references/styles.md", "skills/anidoodle/references/styles/INDEX.md", "skills/anidoodle/references/motion-grammar.md"], "use": "32 style, 'style = nishaan banane ka tareeka, sirf rang nahi'"},
+  {"name": "mg-styles-15", "repo": "Vincentwei1021/mg-styles-15", "commit": "d3b1e16", "license": "see repo LICENSE", "files": ["README.md"], "use": "15 motion style ke nuskhe"},
+  {"name": "video-shotcraft", "repo": "Vincentwei1021/video-shotcraft", "commit": "16e66b0", "license": "see repo LICENSE", "files": ["references/aesthetic-rules.md", "references/music-beat-sync.md"], "use": "asli page capture, beat sync, saundarya ke niyam"},
+  {"name": "reanimate", "repo": "NiazMorshed2007/reanimate", "commit": "3f7a55a", "license": "see repo LICENSE", "files": ["skills/reanimate/SKILL.md"], "use": "kisi reference reel ko frame by frame padhna"},
+  {"name": "last30days-skill", "repo": "mvanhorn/last30days-skill", "commit": "930df75", "license": "see repo LICENSE", "files": ["skills/last30days/SKILL.md"], "use": "pichle 30 din ki research ka tareeka"},
+  {"name": "claude-shorts", "repo": "AgriciDaniel/claude-shorts", "commit": "a369fad", "license": "MIT", "files": ["SKILL.md"], "use": "animated caption ke tareeke"},
+  {"name": "huashu-art-motion", "repo": "alchaincyf/huashu-art-motion", "commit": "ca7faa6", "license": "MIT", "files": ["SKILL.md", "references/capabilities.md"], "use": "36 art style, 9 explainer grammar"},
+  {"name": "awesome-claude-video-skills", "repo": "zhuyansen/awesome-claude-video-skills", "commit": "7cd96bc", "license": "CC0", "files": ["README.md"], "use": "naye video skills dhoondhne ki suchi"}
+]

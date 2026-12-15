@@ -29,3 +29,6 @@ App sirf `127.0.0.1` par chalta hai aur usme login nahi hai. Ise internet par de
 - ElevenLabs free plan non-commercial hai aur "elevenlabs.io" credit maangta hai.
 - Remotion ka apna [license](https://www.remotion.dev/license) hai.
 - `.claude/skills/` me dusron ke skills unke license ke saath hain; sources `docs/tools.md` me.
+
+## Har reel alag
+`director.py` har reel ke liye 8 looks (`docs/art-directions.md`) aur 5 formats me se pichli reels se alag chunta hai. `trends.py` `docs/trends.md` ko 7 din me khud taaza karta hai. Dusre resources: `docs/resources.md`, `python setup_refs.py`.

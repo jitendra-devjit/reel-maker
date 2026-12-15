@@ -1,10 +1,11 @@
-.venv/
-node_modules/
-.env
-out/
-__pycache__/
 
-assets/music/
-.claude/skills/remotion-best-practices/
-.claude/settings.local.json
 *.bak
+.claude/settings.local.json
+.claude/skills/reel-director/refs/
+.claude/skills/remotion-best-practices/
+.env
+.venv/
+__pycache__/
+assets/music/
+node_modules/
+out/

@@ -31,3 +31,4 @@
 - 2026-12-14: 5 reference reels dekh kar docs/reel-craft.md (agent, skill aur script prompt me juda); downloads delete. Aage: user Ponytail script dekhe; chahe to ginti badge / kahani format engine me.
 - 2026-12-14: code public GitHub par push (remotion-best-practices skill bahar).
 - 2026-12-14 (raat 3 baje): render GPU par (--gl=angle), poori video lagbhag 1 min. Kal: ponytail ki research wali script (asli tasveerein) ki video abhi nahi bani; app wali purani videos usse pehle ki hain.
+- 2026-12-15: 8 look, director.py (look + format), trends.py (khud update), reel-director skill, 15 resources (docs/resources.md). Caveman ki nayi script (out/caveman) taiyar, video user ki haan par.

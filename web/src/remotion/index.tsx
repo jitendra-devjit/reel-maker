@@ -1,6 +1,8 @@
 import { loadFont as loadAnton } from '@remotion/google-fonts/Anton';
 import { loadFont as loadMono } from '@remotion/google-fonts/JetBrainsMono';
 import { loadFont as loadPoppins } from '@remotion/google-fonts/Poppins';
+import { loadFont as loadBungee } from '@remotion/google-fonts/Bungee';
+import { loadFont as loadPlayfair } from '@remotion/google-fonts/PlayfairDisplay';
 import { Audio } from '@remotion/media';
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import {
@@ -20,6 +22,8 @@ import {
 const FPS = 30;
 const { fontFamily: ANTON } = loadAnton('normal', { weights: ['400'], subsets: ['latin'] });
 const { fontFamily: POPPINS } = loadPoppins('normal', { weights: ['600', '800'], subsets: ['latin'] });
+const { fontFamily: BUNGEE } = loadBungee('normal', { weights: ['400'], subsets: ['latin'] });
+const { fontFamily: PLAYFAIR } = loadPlayfair('italic', { weights: ['800'], subsets: ['latin'] });
 const { fontFamily: MONO } = loadMono('normal', { weights: ['500', '700'], subsets: ['latin'] });
 
 const LIME = '#c6ff3d';
@@ -29,14 +33,28 @@ const YELLOW = '#ffd83d';
 const INK = '#07070f';
 const ACCENTS = [PINK, CYAN, LIME, YELLOW, CYAN, LIME, PINK];
 
-/* har reel ka apna look: rang, peeche ka naksha, headline font */
-const STYLES = {
-  neon: { ink: INK, glow: '#5b2bff', accents: ACCENTS, pattern: 'grid', font: ANTON, weight: 400, scale: 1, hi: YELLOW },
-  sunset: { ink: '#16070a', glow: '#ff2d55', accents: ['#ff8a3d', '#ffd166', '#ff5d8f'], pattern: 'dots', font: ANTON, weight: 400, scale: 1, hi: '#ff9f45' },
-  ocean: { ink: '#03101c', glow: '#0066ff', accents: ['#3de8ff', '#6bffb8', '#9db8ff'], pattern: 'rays', font: POPPINS, weight: 800, scale: 0.76, hi: '#3de8ff' },
-  matrix: { ink: '#040a06', glow: '#0a7a3b', accents: ['#39ff88', '#c6ff3d', '#e8fff0'], pattern: 'grid', font: MONO, weight: 700, scale: 0.68, hi: '#39ff88' },
+/* har reel ka apna look: sirf rang nahi; peeche ka design, card, headline, caption aur cut bhi alag */
+type Look = {
+  ink: string; fg: string; sub: string; track: string; glow: string; accents: string[];
+  pattern: 'grid' | 'dots' | 'rays' | 'paper' | 'blobs' | 'scan' | 'rain' | 'rules';
+  font: string; weight: number; scale: number; case: 'uppercase' | 'none'; hi: string;
+  head: 'pop' | 'slide' | 'rise' | 'type'; cap: 'box' | 'under' | 'pill' | 'bar'; capFont: string;
+  card: { bg: string; bw: number; bc: string; radius: number; shadow: 'glow' | 'hard' | 'soft' | 'none' };
+  hs: (accent: string) => string; // headline textShadow
+  step: number; moves: number[]; decor: 'none' | 'brackets' | 'scanlines' | 'grain';
 };
-type Look = (typeof STYLES)['neon'];
+const DARK = { fg: '#fff', sub: '#9aa3c7', track: '#ffffff1f' };
+const LIGHT = { fg: '#14111f', sub: '#4d4a63', track: '#14111f26' };
+const STYLES: Record<string, Look> = {
+  neon: { ...DARK, ink: INK, glow: '#5b2bff', accents: ACCENTS, pattern: 'grid', font: ANTON, weight: 400, scale: 1, case: 'uppercase', hi: YELLOW, head: 'pop', cap: 'box', capFont: POPPINS, card: { bg: '#111220ee', bw: 3, bc: '#ffffff22', radius: 34, shadow: 'glow' }, hs: (a) => `6px 7px 0 #000, 0 0 40px ${a}66`, step: 1, moves: [0, 1, 2, 3, 4], decor: 'none' },
+  sunset: { ...DARK, ink: '#16070a', glow: '#ff2d55', accents: ['#ff8a3d', '#ffd166', '#ff5d8f'], pattern: 'dots', font: ANTON, weight: 400, scale: 1, case: 'uppercase', hi: '#ff9f45', head: 'rise', cap: 'under', capFont: POPPINS, card: { bg: '#1d0c10f2', bw: 0, bc: 'transparent', radius: 56, shadow: 'soft' }, hs: (a) => `0 8px 0 #0008, 0 0 50px ${a}55`, step: 1, moves: [0, 2, 4], decor: 'grain' },
+  ocean: { ...DARK, ink: '#03101c', glow: '#0066ff', accents: ['#3de8ff', '#6bffb8', '#9db8ff'], pattern: 'rays', font: POPPINS, weight: 800, scale: 0.76, case: 'uppercase', hi: '#3de8ff', head: 'slide', cap: 'pill', capFont: POPPINS, card: { bg: '#0b2236cc', bw: 2, bc: '#9fe9ff55', radius: 70, shadow: 'soft' }, hs: () => '0 6px 24px #000a', step: 1, moves: [0, 1, 2], decor: 'none' },
+  matrix: { ...DARK, ink: '#040a06', glow: '#0a7a3b', accents: ['#39ff88', '#c6ff3d', '#e8fff0'], pattern: 'rain', font: MONO, weight: 700, scale: 0.66, case: 'uppercase', hi: '#39ff88', head: 'type', cap: 'bar', capFont: MONO, card: { bg: '#030c06f5', bw: 2, bc: '#39ff8888', radius: 6, shadow: 'none' }, hs: (a) => `0 0 24px ${a}99`, step: 1, moves: [0, 1], decor: 'scanlines' },
+  brutal: { ...LIGHT, ink: '#f4efe3', glow: '#ff3d2e', accents: ['#ff3d2e', '#2a5bff', '#ff9f1c', '#00a878'], pattern: 'paper', font: ANTON, weight: 400, scale: 1.05, case: 'uppercase', hi: '#ff9f1c', head: 'pop', cap: 'box', capFont: POPPINS, card: { bg: '#14111f', bw: 8, bc: '#14111f', radius: 10, shadow: 'hard' }, hs: (a) => `5px 5px 0 ${a}`, step: 2, moves: [1, 2, 4], decor: 'none' },
+  hud: { ...DARK, ink: '#02070d', glow: '#00a6c8', accents: ['#00e5ff', '#ffb000', '#ff4d4d'], pattern: 'scan', font: MONO, weight: 700, scale: 0.7, case: 'uppercase', hi: '#ffb000', head: 'type', cap: 'bar', capFont: MONO, card: { bg: '#03121cf2', bw: 2, bc: 'accent', radius: 4, shadow: 'none' }, hs: (a) => `0 0 22px ${a}aa`, step: 1, moves: [0, 1], decor: 'brackets' },
+  sticker: { ...LIGHT, ink: '#ffe3f0', glow: '#ffffff', accents: ['#ff4f9a', '#5b4bff', '#00b8a9', '#ff9f1c'], pattern: 'blobs', font: BUNGEE, weight: 400, scale: 0.8, case: 'uppercase', hi: '#ffe14d', head: 'rise', cap: 'pill', capFont: POPPINS, card: { bg: '#1a1030', bw: 10, bc: '#ffffff', radius: 44, shadow: 'soft' }, hs: (a) => `4px 4px 0 #fff, 8px 8px 0 ${a}`, step: 2, moves: [0, 3, 4], decor: 'none' },
+  editorial: { ...DARK, fg: '#f5f1e8', sub: '#a9a395', ink: '#0d0d0d', glow: '#ff4b2b', accents: ['#ff4b2b', '#f5f1e8', '#ffb199'], pattern: 'rules', font: PLAYFAIR, weight: 800, scale: 0.9, case: 'none', hi: '#ff4b2b', head: 'rise', cap: 'under', capFont: PLAYFAIR, card: { bg: '#0d0d0df5', bw: 2, bc: '#f5f1e8', radius: 0, shadow: 'none' }, hs: () => '0 4px 0 #000', step: 1, moves: [0, 2], decor: 'grain' },
+};
 const LookContext = createContext<{ look: Look; accent: string }>({ look: STYLES.neon, accent: PINK });
 
 type Word = { text: string; start: number; end: number };
@@ -99,85 +117,95 @@ const Sfx = ({ name, at = 0, volume = 0.6 }: { name: string; at?: number; volume
 const Background = ({ accent }: { accent: string }) => {
   const frame = useCurrentFrame();
   const { look } = useContext(LookContext);
+  const flat = look.pattern === 'paper' || look.pattern === 'blobs';
+  const A = look.accents;
   return (
-    <AbsoluteFill style={{ background: look.ink, overflow: 'hidden' }}>
-      <div
-        style={{
-          position: 'absolute',
-          inset: -200,
-          background: `radial-gradient(circle at ${50 + 28 * Math.sin(frame / 40)}% ${30 + 14 * Math.cos(frame / 55)}%, ${accent}55, transparent 42%),
-            radial-gradient(circle at ${50 - 32 * Math.sin(frame / 50)}% 78%, ${look.glow}55, transparent 45%)`,
-        }}
-      />
+    <AbsoluteFill style={{ background: look.pattern === 'blobs' ? 'linear-gradient(160deg, #ffe3f0, #e2e6ff)' : look.ink, overflow: 'hidden' }}>
+      {!flat ? (
+        <div style={{ position: 'absolute', inset: -200, background: `radial-gradient(circle at ${50 + 28 * Math.sin(frame / 40)}% ${30 + 14 * Math.cos(frame / 55)}%, ${accent}55, transparent 42%), radial-gradient(circle at ${50 - 32 * Math.sin(frame / 50)}% 78%, ${look.glow}55, transparent 45%)` }} />
+      ) : null}
       {look.pattern === 'grid' ? (
-      <div
-        style={{
-          position: 'absolute',
-          left: -540,
-          right: -540,
-          bottom: -200,
-          height: 1100,
-          backgroundImage: 'linear-gradient(#ffffff22 2px, transparent 2px), linear-gradient(90deg, #ffffff22 2px, transparent 2px)',
-          backgroundSize: '110px 110px',
-          backgroundPositionY: (frame * 4) % 110,
-          transform: 'perspective(700px) rotateX(62deg)',
-          maskImage: 'linear-gradient(transparent, #000 60%)',
-        }}
-      />
+        <div style={{ position: 'absolute', left: -540, right: -540, bottom: -200, height: 1100, backgroundImage: 'linear-gradient(#ffffff22 2px, transparent 2px), linear-gradient(90deg, #ffffff22 2px, transparent 2px)', backgroundSize: '110px 110px', backgroundPositionY: (frame * 4) % 110, transform: 'perspective(700px) rotateX(62deg)', maskImage: 'linear-gradient(transparent, #000 60%)' }} />
       ) : null}
       {look.pattern === 'dots' ? (
-        <div style={{ position: 'absolute', inset: -80, backgroundImage: 'radial-gradient(#ffffff26 4px, transparent 5px)', backgroundSize: '64px 64px', transform: `translate(${(frame % 64)}px, ${(frame % 64)}px)` }} />
+        <div style={{ position: 'absolute', inset: -80, backgroundImage: 'radial-gradient(#ffffff26 4px, transparent 5px)', backgroundSize: '64px 64px', transform: `translate(${frame % 64}px, ${frame % 64}px)` }} />
       ) : null}
       {look.pattern === 'rays' ? (
         <div style={{ position: 'absolute', left: -960, top: -540, width: 3000, height: 3000, background: 'repeating-conic-gradient(#ffffff0d 0deg 8deg, transparent 8deg 20deg)', transform: `rotate(${frame / 5}deg)` }} />
       ) : null}
-      {new Array(36).fill(0).map((_, i) => {
+      {look.pattern === 'paper' ? (
+        <>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(#14111f1c 3px, transparent 4px)', backgroundSize: '34px 34px' }} />
+          <div style={{ position: 'absolute', width: 640, height: 640, borderRadius: 640, background: A[0], border: '8px solid #14111f', right: -330, top: -300 + 30 * Math.sin(frame / 30) }} />
+          <div style={{ position: 'absolute', width: 420, height: 420, background: A[1], border: '8px solid #14111f', left: -190, top: 1620 + 20 * Math.cos(frame / 26), transform: `rotate(${20 + frame / 3}deg)` }} />
+          <div style={{ position: 'absolute', width: 420, height: 360, background: A[2], right: -90 + 25 * Math.sin(frame / 35), top: 1640, clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' }} />
+        </>
+      ) : null}
+      {look.pattern === 'blobs' ? (
+        <>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ position: 'absolute', width: 700, height: 700, borderRadius: 700, background: A[i], opacity: 0.45, filter: 'blur(40px)', left: 140 * i - 200 + 120 * Math.sin(frame / (40 + i * 9) + i), top: 300 + 520 * i + 90 * Math.cos(frame / (46 + i * 7)) }} />
+          ))}
+        </>
+      ) : null}
+      {look.pattern === 'scan' ? (
+        <>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(#00e5ff14 2px, transparent 2px), linear-gradient(90deg, #00e5ff14 2px, transparent 2px)', backgroundSize: '90px 90px' }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, top: (frame * 9) % 2100 - 100, height: 170, background: 'linear-gradient(transparent, #00e5ff22, transparent)' }} />
+        </>
+      ) : null}
+      {look.pattern === 'rain' ? (
+        <>
+          {new Array(18).fill(0).map((_, i) => (
+            <div key={i} style={{ position: 'absolute', left: 20 + i * 60, top: ((frame * (4 + random(`r${i}`) * 6) + random(`rr${i}`) * 2400) % 2600) - 700, width: 40, fontFamily: MONO, fontSize: 38, lineHeight: 1.15, color: '#39ff88', opacity: 0.1 + random(`ro${i}`) * 0.22, textAlign: 'center', whiteSpace: 'pre', maskImage: 'linear-gradient(transparent, #000 40%)' }}>
+              {new Array(20).fill(0).map((__, j) => ((i * 7 + j * 3 + Math.floor(frame / 5)) % 2 ? '1' : '0')).join('\n')}
+            </div>
+          ))}
+        </>
+      ) : null}
+      {look.pattern === 'rules' ? (
+        <>
+          {[0.1, 0.3, 0.5, 0.7, 0.9].map((x) => (
+            <div key={x} style={{ position: 'absolute', left: x * 1080, top: 0, bottom: 0, width: 2, background: '#f5f1e81a' }} />
+          ))}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 1360 + 8 * Math.sin(frame / 30), height: 2, background: '#ff4b2b' }} />
+        </>
+      ) : null}
+      {!flat ? new Array(36).fill(0).map((_, i) => {
         const speed = 2 + random(`s${i}`) * 5;
         const size = 4 + random(`z${i}`) * 10;
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              left: random(`x${i}`) * 1080,
-              top: 1920 - ((random(`y${i}`) * 2000 + frame * speed) % 2000),
-              width: size,
-              height: size,
-              borderRadius: size,
-              background: i % 3 === 0 ? accent : '#fff',
-              opacity: 0.15 + random(`o${i}`) * 0.4,
-            }}
-          />
-        );
-      })}
+        return <div key={i} style={{ position: 'absolute', left: random(`x${i}`) * 1080, top: 1920 - ((random(`y${i}`) * 2000 + frame * speed) % 2000), width: size, height: size, borderRadius: size, background: i % 3 === 0 ? accent : look.fg, opacity: 0.15 + random(`o${i}`) * 0.4 }} />;
+      }) : null}
     </AbsoluteFill>
   );
 };
 
 /* ---------- headline: har shabd uchhal kar aata hai ---------- */
 const Headline = ({ text, accent, size = 120, top = 230 }: { text: string; accent: string; size?: number; top?: number }) => {
-  const frame = useCurrentFrame();
+  const rawFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const words = text.split(' ');
   const { look, accent: tone } = useContext(LookContext);
+  const frame = Math.floor(rawFrame / look.step) * look.step;
   if (look !== STYLES.neon) accent = tone;
+  const words = text.split(' ');
+  const typed = Math.floor(Math.max(0, frame - 2) * 1.4);
+  let used = 0;
   return (
-    <div style={{ position: 'absolute', top, left: 50, right: 50, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 26, fontFamily: look.font, fontWeight: look.weight, fontSize: size * look.scale, lineHeight: 1.16, textTransform: 'uppercase' }}>
+    <div style={{ position: 'absolute', top, left: 50, right: 50, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 26, fontFamily: look.font, fontWeight: look.weight, fontStyle: look.font === PLAYFAIR ? 'italic' : 'normal', fontSize: size * look.scale, lineHeight: 1.16, textTransform: look.case }}>
       {words.map((w, i) => {
         const p = spring({ frame: frame - i * 3, fps, config: { damping: 10, stiffness: 190, mass: 0.6 } });
         const hot = i === words.length - 1;
+        const start = used;
+        used += w.length + 1;
+        const shown = look.head === 'type' ? w.slice(0, Math.max(0, typed - start)) : w;
+        const move =
+          look.head === 'pop' ? `scale(${interpolate(p, [0, 1], [2.4, 1])}) rotate(${(1 - p) * (i % 2 ? 9 : -9)}deg)` :
+          look.head === 'slide' ? `translateX(${(1 - p) * (i % 2 ? 420 : -420)}px)` :
+          look.head === 'rise' ? `translateY(${(1 - p) * 130}px) scale(${interpolate(p, [0, 1], [0.85, 1])})` : 'none';
         return (
-          <span
-            key={i}
-            style={{
-              display: 'inline-block',
-              transform: `scale(${interpolate(p, [0, 1], [2.4, 1])}) rotate(${(1 - p) * (i % 2 ? 9 : -9)}deg)`,
-              opacity: Math.min(1, p * 1.6),
-              color: hot ? accent : '#fff',
-              textShadow: `6px 7px 0 #000, 0 0 40px ${accent}66`,
-            }}
-          >
-            {w}
+          <span key={i} style={{ display: 'inline-block', minWidth: look.head === 'type' ? 0 : undefined, transform: move, opacity: look.head === 'type' ? 1 : Math.min(1, p * 1.6), color: hot ? accent : look.fg, textShadow: look.hs(accent) }}>
+            {shown}
+            {look.head === 'type' && hot && typed < used + 6 ? <span style={{ opacity: rawFrame % 10 < 5 ? 1 : 0 }}>█</span> : null}
           </span>
         );
       })}
@@ -185,15 +213,21 @@ const Headline = ({ text, accent, size = 120, top = 230 }: { text: string; accen
   );
 };
 
-const Card = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
-  <div style={{ position: 'absolute', background: '#111220ee', border: '3px solid #ffffff22', borderRadius: 34, boxShadow: '0 40px 100px #000c', overflow: 'hidden', ...style }}>
-    {children}
-  </div>
-);
+const Card = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => {
+  const { look, accent } = useContext(LookContext);
+  const c = look.card;
+  const shadow = c.shadow === 'hard' ? `16px 16px 0 ${accent}` : c.shadow === 'soft' ? '0 30px 80px #0009' : c.shadow === 'glow' ? '0 40px 100px #000c' : 'none';
+  return (
+    <div style={{ position: 'absolute', color: '#fff', background: c.bg, border: `${c.bw}px solid ${c.bc === 'accent' ? accent : c.bc}`, borderRadius: c.radius, boxShadow: shadow, overflow: 'hidden', ...style }}>
+      {children}
+    </div>
+  );
+};
 
 /* ---------- scenes ---------- */
 const Hook = ({ s, tool }: { s: Scene; tool: string }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const level = interpolate(frame, [6, 48], [100, 4], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const low = level < 35;
   const p = usePop(4);
@@ -205,19 +239,19 @@ const Hook = ({ s, tool }: { s: Scene; tool: string }) => {
       <Headline text={s.headline} accent={PINK} size={158} top={250} />
       {s.battery ? (
       <>
-      <div style={{ position: 'absolute', top: 760, left: 140, width: 740, height: 300, border: '14px solid #fff', borderRadius: 50, padding: 18, transform: `scale(${p}) rotate(${low ? Math.sin(frame * 2) * 3 : 0}deg)` }}>
+      <div style={{ position: 'absolute', top: 760, left: 140, width: 740, height: 300, border: `14px solid ${look.fg}`, borderRadius: 50, padding: 18, transform: `scale(${p}) rotate(${low ? Math.sin(frame * 2) * 3 : 0}deg)` }}>
         <div style={{ width: `${level}%`, height: '100%', borderRadius: 24, background: low ? '#ff3b3b' : LIME }} />
-        <div style={{ position: 'absolute', right: -58, top: 80, width: 40, height: 110, borderRadius: 14, background: '#fff' }} />
+        <div style={{ position: 'absolute', right: -58, top: 80, width: 40, height: 110, borderRadius: 14, background: look.fg }} />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: ANTON, fontSize: 130, color: '#fff', textShadow: '0 0 20px #000, 4px 4px 0 #000' }}>
           {Math.round(level)}%
         </div>
       </div>
-      <div style={{ position: 'absolute', top: 1130, width: '100%', textAlign: 'center', fontFamily: MONO, fontSize: 46, color: low ? '#ff6b6b' : '#9aa3c7', opacity: low && frame % 14 < 7 ? 0.35 : 1 }}>
+      <div style={{ position: 'absolute', top: 1130, width: '100%', textAlign: 'center', fontFamily: MONO, fontSize: 46, color: low ? '#ff6b6b' : look.sub, opacity: low && frame % 14 < 7 ? 0.35 : 1 }}>
         {low ? `⚠ ${s.alert ?? ''}` : `${tool} ...`}
       </div>
       </>
       ) : (
-        <div style={{ position: 'absolute', top: 820, left: 100, right: 100, padding: '70px 40px', borderRadius: 50, border: `10px solid ${PINK}`, background: '#3a1526', textAlign: 'center', fontFamily: ANTON, fontSize: 90, lineHeight: 1.3, transform: `scale(${p}) rotate(${Math.sin(frame / 3) * 2}deg)`, boxShadow: `0 0 90px ${PINK}88` }}>
+        <div style={{ position: 'absolute', top: 820, left: 100, right: 100, padding: '70px 40px', borderRadius: 50, border: `10px solid ${PINK}`, background: '#3a1526', textAlign: 'center', color: '#fff', fontFamily: ANTON, fontSize: 90, lineHeight: 1.3, transform: `scale(${p}) rotate(${Math.sin(frame / 3) * 2}deg)`, boxShadow: `0 0 90px ${PINK}88` }}>
           ⚠ {s.alert}
         </div>
       )}
@@ -294,6 +328,7 @@ const Terminal = ({ s, tool }: { s: Scene; tool: string }) => {
 
 const Stat = ({ s }: { s: Scene }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const value = Math.round(interpolate(frame, [6, 36], [0, s.number ?? 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   const p = usePop(36, 8);
   const R = 340;
@@ -305,14 +340,14 @@ const Stat = ({ s }: { s: Scene }) => {
       <Sfx name="ding" at={38} volume={0.5} />
       <Headline text={s.headline} accent={YELLOW} />
       <svg width={1080} height={1080} style={{ position: 'absolute', top: 420 }}>
-        <circle cx={540} cy={540} r={R} fill="none" stroke="#ffffff18" strokeWidth={46} />
+        <circle cx={540} cy={540} r={R} fill="none" stroke={look.track} strokeWidth={46} />
         <circle cx={540} cy={540} r={R} fill="none" stroke={YELLOW} strokeWidth={46} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - value / 100)} transform="rotate(-90 540 540)" />
       </svg>
-      <div style={{ position: 'absolute', top: 780, width: '100%', textAlign: 'center', fontFamily: ANTON, fontSize: 260, lineHeight: 1.2, color: '#fff', textShadow: `10px 12px 0 #000`, transform: `scale(${1 + Math.max(0, p - 0.2) * 0.12})` }}>
+      <div style={{ position: 'absolute', top: 780, width: '100%', textAlign: 'center', fontFamily: ANTON, fontSize: 260, lineHeight: 1.2, color: look.fg, textShadow: `10px 12px 0 #000`, transform: `scale(${1 + Math.max(0, p - 0.2) * 0.12})` }}>
         {value}
         {s.suffix}
       </div>
-      <div style={{ position: 'absolute', top: 1330, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontWeight: 600, fontSize: 40, color: '#cfd6f2' }}>{s.note}</div>
+      <div style={{ position: 'absolute', top: 1330, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontWeight: 600, fontSize: 40, color: look.sub }}>{s.note}</div>
     </>
   );
 };
@@ -346,6 +381,7 @@ const Verdict = ({ s }: { s: Scene }) => {
 
 const Command = ({ s }: { s: Scene }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const cmd = s.cmd ?? '';
   const chars = Math.floor(interpolate(frame, [4, 4 + cmd.length * 0.8], [0, cmd.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   const p = usePop(2);
@@ -364,8 +400,8 @@ const Command = ({ s }: { s: Scene }) => {
         <div style={{ position: 'absolute', top: 500, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: ANTON, fontSize: 70 }}>
           {Array.from({ length: s.steps ?? 2 }, (_, i) => i + 1).map((n) => (
             <div key={n} style={{ display: 'flex', alignItems: 'center' }}>
-              {n > 1 ? <div style={{ width: (s.steps ?? 2) > 2 ? 90 : 220, height: 14, background: s.step! >= n ? LIME : '#ffffff22' }} /> : null}
-              <div style={{ width: 140, height: 140, borderRadius: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.step! >= n ? LIME : '#ffffff18', color: s.step! >= n ? INK : '#8a93b5', boxShadow: s.step === n ? `0 0 70px ${LIME}` : 'none' }}>
+              {n > 1 ? <div style={{ width: (s.steps ?? 2) > 2 ? 90 : 220, height: 14, background: s.step! >= n ? LIME : look.track }} /> : null}
+              <div style={{ width: 140, height: 140, borderRadius: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.step! >= n ? LIME : look.track, color: s.step! >= n ? INK : look.sub, boxShadow: s.step === n ? `0 0 70px ${LIME}` : 'none' }}>
                 {s.step! > n ? '✓' : n}
               </div>
             </div>
@@ -431,6 +467,7 @@ const Icon = ({ name, size, color }: { name: 'star' | 'heart' | 'save' | 'follow
 /* ---------- stars: tool kya hai + GitHub stars ---------- */
 const Stars = ({ s, tool }: { s: Scene; tool: string }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const total = s.stars ?? 0;
   const value = Math.round(interpolate(frame, [20, 75], [0, total], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   const p = usePop(4);
@@ -455,7 +492,7 @@ const Stars = ({ s, tool }: { s: Scene; tool: string }) => {
         <Icon name="star" size={140} color={YELLOW} />
         {value.toLocaleString('en-IN')}
       </div>
-      <div style={{ position: 'absolute', top: 1270, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontWeight: 800, fontSize: 48, color: '#cfd6f2' }}>GitHub stars</div>
+      <div style={{ position: 'absolute', top: 1270, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontWeight: 800, fontSize: 48, color: look.sub }}>GitHub stars</div>
     </>
   );
 };
@@ -464,7 +501,7 @@ const Stars = ({ s, tool }: { s: Scene; tool: string }) => {
 const Bubble = ({ delay, mine, children }: { delay: number; mine?: boolean; children: ReactNode }) => {
   const p = usePop(delay);
   return (
-    <div style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: 780, padding: '30px 40px', borderRadius: 40, background: mine ? '#5b2bff' : '#1b1d30', border: '3px solid #ffffff22', fontFamily: POPPINS, fontWeight: 600, fontSize: 46, transform: `scale(${p})`, transformOrigin: mine ? 'right bottom' : 'left bottom', opacity: Math.min(1, p * 2) }}>
+    <div style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: 780, padding: '30px 40px', color: '#fff', borderRadius: 40, background: mine ? '#5b2bff' : '#1b1d30', border: '3px solid #ffffff22', fontFamily: POPPINS, fontWeight: 600, fontSize: 46, transform: `scale(${p})`, transformOrigin: mine ? 'right bottom' : 'left bottom', opacity: Math.min(1, p * 2) }}>
       {children}
     </div>
   );
@@ -472,6 +509,7 @@ const Bubble = ({ delay, mine, children }: { delay: number; mine?: boolean; chil
 
 const Chat = ({ s }: { s: Scene }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const tokens = Math.round(interpolate(frame, [45, 120], [0, 100], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   return (
     <>
@@ -500,10 +538,10 @@ const Chat = ({ s }: { s: Scene }) => {
           <span>{s.meter}</span>
           <span style={{ color: tokens > 70 ? '#ff5a5a' : LIME }}>{tokens}%</span>
         </div>
-        <div style={{ height: 44, borderRadius: 44, background: '#ffffff1f', overflow: 'hidden' }}>
+        <div style={{ height: 44, borderRadius: 44, background: look.track, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: `${tokens}%`, background: `linear-gradient(90deg, ${LIME}, ${YELLOW}, #ff3b3b)` }} />
         </div>
-        <div style={{ textAlign: 'right', marginTop: 12, fontFamily: MONO, fontSize: 30, color: '#9aa3c7' }}>sirf example</div>
+        <div style={{ textAlign: 'right', marginTop: 12, fontFamily: MONO, fontSize: 30, color: look.sub }}>sirf example</div>
       </div>
     </>
   );
@@ -629,11 +667,12 @@ const CommentScene = ({ s }: { s: Scene }) => {
 
 const Action = ({ icon, label, delay, color }: { icon: 'heart' | 'save' | 'follow'; label: string; delay: number; color: string }) => {
   const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
   const on = frame >= delay;
   const p = usePop(delay, 7);
   return (
     <div style={{ width: 280, textAlign: 'center', fontFamily: POPPINS, fontWeight: 800, fontSize: 46 }}>
-      <div style={{ width: 230, height: 230, margin: '0 auto 24px', borderRadius: 230, background: on ? color : '#ffffff14', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${on ? 0.7 + 0.3 * p : 1})`, boxShadow: on ? `0 0 90px ${color}` : 'none' }}>
+      <div style={{ width: 230, height: 230, margin: '0 auto 24px', borderRadius: 230, background: on ? color : look.track, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${on ? 0.7 + 0.3 * p : 1})`, boxShadow: on ? `0 0 90px ${color}` : 'none' }}>
         <Icon name={icon} size={120} color="#fff" />
       </div>
       {label}
@@ -643,6 +682,7 @@ const Action = ({ icon, label, delay, color }: { icon: 'heart' | 'save' | 'follo
 
 const Cta = ({ s, link }: { s: Scene; link: string }) => {
   const p = usePop(8);
+  const { look } = useContext(LookContext);
   return (
     <>
       <Sfx name="whoosh" />
@@ -655,7 +695,7 @@ const Cta = ({ s, link }: { s: Scene; link: string }) => {
         <Action icon="heart" label="Like" delay={30} color="#ff3d5a" />
         <Action icon="follow" label="Follow" delay={48} color="#5b2bff" />
       </div>
-      <div style={{ position: 'absolute', top: 1160, width: '100%', textAlign: 'center', fontFamily: MONO, fontSize: 44, color: '#dbe2ff', opacity: p }}>{link.replace('https://', '')}</div>
+      <div style={{ position: 'absolute', top: 1160, width: '100%', textAlign: 'center', fontFamily: MONO, fontSize: 44, color: look.fg, opacity: p }}>{link.replace('https://', '')}</div>
     </>
   );
 };
@@ -668,12 +708,25 @@ const Captions = ({ lines }: { lines: Word[][] }) => {
   const index = lines.findIndex((l, i) => t < (lines[i + 1]?.[0].start ?? l[l.length - 1].end + 1));
   const line = lines[index];
   if (!line) return null;
+  const dark = look.cap === 'pill' || look.cap === 'bar';
+  const wrap: CSSProperties = {
+    position: 'absolute', top: 1420, left: look.cap === 'bar' ? 0 : 40, right: look.cap === 'bar' ? 0 : 40, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 14px',
+    fontFamily: look.capFont, fontStyle: look.capFont === PLAYFAIR ? 'italic' : 'normal', fontWeight: 800, fontSize: look.cap === 'bar' ? 64 : 76, lineHeight: 1.25,
+    ...(look.cap === 'pill' ? { margin: '0 auto', width: 'fit-content', maxWidth: 1000, padding: '14px 40px', borderRadius: 80, background: '#0b0b14dd' } : {}),
+    ...(look.cap === 'bar' ? { padding: '22px 40px', background: '#000d', borderTop: `4px solid ${look.hi}` } : {}),
+  };
   return (
-    <div style={{ position: 'absolute', top: 1420, left: 40, right: 40, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 14px', fontFamily: POPPINS, fontWeight: 800, fontSize: 76, lineHeight: 1.25 }}>
+    <div style={wrap}>
       {line.map((w, i) => {
         const on = t >= w.start && t < w.end;
+        const base = dark ? '#fff' : look.fg;
+        const style: CSSProperties =
+          look.cap === 'box' ? { padding: '0 16px', borderRadius: 18, background: on ? look.hi : 'transparent', color: on ? INK : base, textShadow: on || look.fg !== '#fff' ? 'none' : '0 5px 0 #000, 0 0 22px #000', transform: `scale(${on ? 1.12 : 1}) rotate(${on ? -2 : 0}deg)` } :
+          look.cap === 'under' ? { padding: '0 8px', color: on ? look.hi : base, textShadow: '0 5px 0 #000a, 0 0 22px #000a', borderBottom: `10px solid ${on ? look.hi : 'transparent'}`, transform: `translateY(${on ? -8 : 0}px)` } :
+          look.cap === 'pill' ? { padding: '0 6px', color: on ? look.hi : base, transform: `scale(${on ? 1.08 : 1})` } :
+          { padding: '0 10px', background: on ? look.hi : 'transparent', color: on ? INK : base };
         return (
-          <span key={`${index}-${i}`} style={{ padding: '0 16px', borderRadius: 18, background: on ? look.hi : 'transparent', color: on ? INK : '#fff', textShadow: on ? 'none' : '0 5px 0 #000, 0 0 22px #000', transform: `scale(${on ? 1.12 : 1}) rotate(${on ? -2 : 0}deg)`, display: 'inline-block' }}>
+          <span key={`${index}-${i}`} style={{ display: 'inline-block', ...style }}>
             {w.text}
           </span>
         );
@@ -684,9 +737,11 @@ const Captions = ({ lines }: { lines: Word[][] }) => {
 
 /* ---------- har cut par zoom, jhatka aur flash ---------- */
 const Punch = ({ children, frames, accent, kind }: { children: ReactNode; frames: number; accent: string; kind: number }) => {
-  const frame = useCurrentFrame();
+  const { look } = useContext(LookContext);
+  const frame = Math.floor(useCurrentFrame() / look.step) * look.step;
+  kind = look.moves[kind % look.moves.length];
   const left = interpolate(frame, [0, 9], [1, 0], { extrapolateRight: 'clamp' }) ** 2;
-  const move = [`scale(1)`, `translateX(${left * 700}px)`, `translateY(${left * 600}px)`, `rotate(${left * 14}deg)`, `translateX(${-left * 700}px)`][kind % 5];
+  const move = [`scale(1)`, `translateX(${left * 700}px)`, `translateY(${left * 600}px)`, `rotate(${left * 14}deg)`, `translateX(${-left * 700}px)`][kind];
   const enter = interpolate(frame, [0, 7], [1.35, 1], { extrapolateRight: 'clamp' });
   const drift = interpolate(frame, [0, frames], [1, 1.06]);
   const shake = interpolate(frame, [0, 10], [22, 0], { extrapolateRight: 'clamp' });
@@ -707,7 +762,7 @@ const Reel = ({ style, tool, link, shot, readme, music, scenes, lines }: ReelPro
   const now = scenes.findLastIndex((s) => frame >= Math.round(s.start * FPS));
   return (
     <LookContext.Provider value={{ look, accent: look.accents[Math.max(0, now) % look.accents.length] }}>
-    <AbsoluteFill style={{ color: '#fff' }}>
+    <AbsoluteFill style={{ color: look.fg }}>
       <Background accent={look.accents[Math.max(0, now) % look.accents.length]} />
       <Audio src={staticFile('voice.wav')} />
       {music ? (
@@ -739,12 +794,25 @@ const Reel = ({ style, tool, link, shot, readme, music, scenes, lines }: ReelPro
           </Sequence>
         );
       })}
+      {look.decor === 'brackets' ? (
+        <>
+          {[{ left: 36, top: 36 }, { right: 36, top: 36 }, { left: 36, bottom: 36 }, { right: 36, bottom: 36 }].map((pos, i) => (
+            <div key={i} style={{ position: 'absolute', width: 90, height: 90, ...pos, borderColor: look.accents[0], borderStyle: 'solid', borderWidth: `${'top' in pos ? 6 : 0}px ${'right' in pos ? 6 : 0}px ${'bottom' in pos ? 6 : 0}px ${'left' in pos ? 6 : 0}px` }} />
+          ))}
+        </>
+      ) : null}
+      {look.decor === 'scanlines' ? <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(#0000 0 3px, #0006 3px 4px)', pointerEvents: 'none' }} /> : null}
+      {look.decor === 'grain' ? (
+        <AbsoluteFill style={{ opacity: 0.14, mixBlendMode: 'overlay', pointerEvents: 'none' }}>
+          <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2) % 7} /></filter><rect width="1080" height="1920" filter="url(#g)" /></svg>
+        </AbsoluteFill>
+      ) : null}
       <Captions lines={lines} />
       <div style={{ position: 'absolute', top: 100, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-        <span style={{ padding: '8px 34px', borderRadius: 60, background: '#fff', color: INK, fontFamily: POPPINS, fontWeight: 800, fontSize: 36 }}>{tool}</span>
+        <span style={{ padding: '8px 34px', borderRadius: 60, background: look.fg, color: look.ink, fontFamily: POPPINS, fontWeight: 800, fontSize: 36, border: look.fg === '#fff' ? 'none' : `4px solid ${look.fg}` }}>{tool}</span>
       </div>
       <div style={{ position: 'absolute', top: 0, left: 0, height: 14, background: LIME, width: `${(frame / durationInFrames) * 100}%` }} />
-      <div style={{ position: 'absolute', top: 1640, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontSize: 30, color: '#8a93b5' }}>AI voice</div>
+      <div style={{ position: 'absolute', top: 1640, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontSize: 30, color: look.sub }}>AI voice</div>
     </AbsoluteFill>
     </LookContext.Provider>
   );

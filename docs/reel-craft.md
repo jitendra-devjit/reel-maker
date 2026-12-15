@@ -4,7 +4,7 @@
 
 ## Jo paancho me tha
 - **Ek hi visual idea poori reel me.** Slide par slide nahi. Jaise: ek ball jo har tool se behtar hoti hai, logo ka grid jisme se ek-ek card nikalta hai, ek character ki kahani.
-- **Pehle frame me hi vaada dikhta hai:** ginti ("5 commands", "18 repos"), ya mushkil haalat ("raat 2 baje limit khatam").
+- **Pehle frame me hi vaada dikhta hai:** ginti ("5 commands", "18 repos"), ya mushkil haalat (deadline se pehle kuch toot gaya).
 - **Pata rahe kitna bacha hai:** 3/5 jaisi ginti, dots ya number ke dabbe.
 - **Saboot screen par:** asli repo page, stars ka chhota badge, benchmark graph. Ek card, ek baat.
 - **Har cheez ke liye:** naam + stars + ek line ki wo karta kya hai.
@@ -21,7 +21,7 @@
 5. **Cheat sheet:** terminal me commands type hon, har ek ka fayda.
 
 ## Kahani wali say
-Pehli line me insaan aur waqt ("Raat ke do baje..."), beech me "par laptop chalta raha, kaise?", jawab ke baad tool ka naam.
+Pehli line me insaan aur waqt ("Deadline se ek ghanta pehle..."), beech me "par laptop chalta raha, kaise?", jawab ke baad tool ka naam.
 
 ## Video engine me abhi nahi hai
 Character ya cartoon, 3/5 ginti ka badge, ek element jo poori reel me tika rahe, video clip b-roll. Script me in par bharosa mat karo; user maange to `web/src/remotion/index.tsx` me banana padega.

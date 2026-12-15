@@ -5,7 +5,7 @@ description: Reel banane, sudharne ya feedback lagane ka poora tareeka (tool chu
 
 # Reel
 
-Pehle `lessons.md`, `docs/style.md` aur `docs/reel-craft.md` padho.
+Pehle `lessons.md`, `docs/style.md`, `docs/reel-craft.md`, `docs/trends.md` padho; look chunne ke liye `reel-director` skill.
 
 ## A. Baaki video feedback (hamesha pehle)
 `docs/video-feedback.md` ki har `- [ ]` line: `web/src/remotion/index.tsx` me badlaav karo (pehle `.bak` copy), render karke frames se jaancho, phir `- [x]` karo. Har tool ke liye chalne wala badlaav ho; tool ka text script.json me rahe, code me nahi.

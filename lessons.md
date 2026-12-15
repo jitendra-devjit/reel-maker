@@ -19,3 +19,4 @@
 - 2026-12-14 [ponytail, video]: is me bg color or theme always dark hi hai kabhi light bhi ho or dark hi dark nahi or isme ponytail ka koi icon image nahi hai repo ka ss nahi hai icon ka nahi hai or research kari lekin uske ss nahi hai brolls nahi to maja nahi aya motion graphics strong karo, frame motion, editing strong karo or Ai voice likha hai vo remove karo or top pe simple ye tool ka name kyu likha hai or sari reels ek jesi hi thodhi bana ni hai thoda thoda sa improvements or difference or creativity honi chaiye na acchi images ho
 - 2026-12-14: app ka design accha chahiye aur har kaam ka loading/progress saaf dikhe (purana sada page vahiyat laga).
 - 2026-12-14: script se pehle tool ki research (README, docs, commands, screenshots); video me wahi asli tasveerein. Har video ek jaisi design me nahi.
+- 2026-12-15: user: har reel ka design/editing alag ho; template jaisa lag raha tha. Ab 8 look + director + trends.
