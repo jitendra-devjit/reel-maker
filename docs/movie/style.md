@@ -11,3 +11,6 @@ Ye niyam Marvel/movie/show/khabar jaisi reels ke hain. Tools (GitHub repo) wali 
 - Tasveerein: research ki asli (news/Wikipedia/official page ke screenshots). Poster/trailer ki clip tabhi jab user bole. Har tasveer ek hi baar.
 - Tareekh wali baat ("teen din baaki") me tareekh bolo.
 - Lambai user batayegi; warna 55-65 sec.
+
+## Zaroor padho
+`docs/movie/script-craft.md` (kahani ka tareeka, beat format) pehle; style.md us ke baad.

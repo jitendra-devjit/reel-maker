@@ -933,6 +933,96 @@ const Thumb = ({ style, tool, hook, badge, tag, layout, image, w, h }: ThumbProp
   );
 };
 
+export type MovieBeat = { image: string; key: string; label: string; color: string; start: number; end: number; words: { text: string; start: number }[] };
+export type MovieProps = { duration: number; music: boolean; series: string; beats: MovieBeat[] };
+
+const Embers = ({ color, seed }: { color: string; seed: number }) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: 'none' }}>
+      {Array.from({ length: 34 }, (_, k) => {
+        const r = (n: number) => random(`e${seed}-${k}-${n}`);
+        const speed = 0.5 + r(1) * 1.6;
+        const y = 2000 - ((frame * speed * 2.2 + r(2) * 2000) % 2100);
+        const x = r(3) * 1080 + Math.sin((frame + k * 20) / 24) * 26;
+        const size = 3 + r(4) * 7;
+        return <div key={k} style={{ position: 'absolute', left: x, top: y, width: size, height: size, borderRadius: '50%', background: color, opacity: 0.12 + r(5) * 0.4, filter: `blur(${r(6) * 2}px)`, boxShadow: `0 0 ${size * 3}px ${color}` }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+const MovieBeatView = ({ b, i, total, series }: { b: MovieBeat; i: number; total: number; series: string }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const len = Math.max(1, Math.round((b.end - b.start) * fps));
+  const t = frame / len;
+  const dir = i % 2 === 0 ? 1 : -1;
+  const punch = interpolate(frame, [0, 10], [1.28, 1], { extrapolateRight: 'clamp', easing: (x) => 1 - Math.pow(1 - x, 3) });
+  const scale = interpolate(t, [0, 1], [1.08, 1.2]) * punch;
+  const shake = frame < 9 ? (random(`s${i}-${frame}`) - 0.5) * 26 * (1 - frame / 9) : 0;
+  const x = interpolate(t, [0, 1], [-22 * dir, 22 * dir]) + shake;
+  const y = interpolate(t, [0, 1], [14, -18]) + (frame < 9 ? (random(`t${i}-${frame}`) - 0.5) * 22 * (1 - frame / 9) : 0);
+  const pop = spring({ frame: frame - 1, fps, config: { damping: 9, stiffness: 190, mass: 0.7 } });
+  const flash = interpolate(frame, [0, 5], [0.55, 0], { extrapolateRight: 'clamp' });
+  const blur = interpolate(frame, [0, 8], [10, 0], { extrapolateRight: 'clamp' });
+  const shown = b.words.filter((w) => frame >= Math.round((w.start - b.start) * fps));
+  const last = shown.length - 1;
+  const lastStart = last >= 0 ? Math.round((shown[last].start - b.start) * fps) : 0;
+  const wordPop = spring({ frame: frame - lastStart, fps, config: { damping: 10, stiffness: 260, mass: 0.5 } });
+  const glow = 0.55 + 0.35 * Math.sin(frame / 7);
+  return (
+    <AbsoluteFill style={{ background: '#050806' }}>
+      <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, filter: `blur(${blur}px) saturate(1.15) contrast(1.08)` }}>
+        {b.image ? <Img src={staticFile(b.image)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 55%, #0000 35%, #000b 100%)' }} />
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, #000e 0%, #0007 30%, #0000 50%, #0008 82%, #000f 100%)' }} />
+      <Embers color={b.color} seed={i} />
+      <div style={{ position: 'absolute', top: 70, left: 60, right: 60, display: 'flex', justifyContent: 'space-between', fontFamily: POPPINS, fontWeight: 800, fontSize: 24, letterSpacing: 4, color: '#ffffffaa' }}>
+        <span>{series} <span style={{ color: b.color }}>· {b.label}</span></span>
+        <span>{String(i + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}</span>
+      </div>
+      <div style={{ position: 'absolute', top: 150, left: 50, right: 50, textAlign: 'center' }}>
+        <div style={{ fontFamily: ANTON, fontSize: b.key.length > 14 ? 132 : 180, lineHeight: 1.0, color: b.color, textTransform: 'uppercase', transform: `scale(${0.55 + 0.45 * pop}) rotate(${(1 - pop) * -3}deg)`, opacity: Math.min(1, pop * 1.4), textShadow: `0 0 ${30 + 30 * glow}px ${b.color}, 0 0 90px ${b.color}77, 0 8px 0 #000b`, WebkitTextStroke: '2px #00000055' }}>{b.key}</div>
+        <div style={{ marginTop: 28, fontFamily: POPPINS, fontWeight: 600, fontSize: 58, lineHeight: 1.25, color: '#fff', textShadow: '0 3px 16px #000, 0 0 3px #000' }}>
+          {shown.map((w, k) => (
+            <span key={k} style={{ display: 'inline-block', marginRight: 14, color: k === last ? b.color : '#fff', transform: k === last ? `scale(${0.8 + 0.3 * wordPop}) translateY(${(1 - wordPop) * 14}px)` : 'none', opacity: k === last ? Math.min(1, wordPop * 1.5) : 0.94 }}>{w.text}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: 60, right: 60, bottom: 90, display: 'flex', gap: 8 }}>
+        {Array.from({ length: total }, (_, k) => (
+          <div key={k} style={{ flex: 1, height: 6, borderRadius: 3, background: k < i ? b.color : k === i ? `linear-gradient(90deg, ${b.color} ${t * 100}%, #ffffff33 ${t * 100}%)` : '#ffffff33' }} />
+        ))}
+      </div>
+      <AbsoluteFill style={{ background: b.color, opacity: flash * 0.5, mixBlendMode: 'screen' }} />
+    </AbsoluteFill>
+  );
+};
+
+const Movie = ({ music, series, beats }: MovieProps) => {
+  const { durationInFrames } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Audio src={staticFile('voice.wav')} />
+      {music ? <Audio src={staticFile('music.mp3')} loop volume={(f) => interpolate(f, [0, 20, durationInFrames - 40, durationInFrames], [0, 0.16, 0.16, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} /> : null}
+      {beats.map((b, i) => {
+        const from = Math.round(b.start * FPS);
+        const to = i + 1 < beats.length ? Math.round(beats[i + 1].start * FPS) : durationInFrames;
+        return (
+          <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}>
+            <MovieBeatView b={{ ...b, end: to / FPS }} i={i} total={beats.length} series={series} />
+          </Sequence>
+        );
+      })}
+      <AbsoluteFill style={{ pointerEvents: 'none', opacity: 0.1, mixBlendMode: 'overlay' }}>
+        <svg width="1080" height="1920"><filter id="mn"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" /></filter><rect width="1080" height="1920" filter="url(#mn)" /></svg>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 const Root = () => (
   <>
   <Composition
@@ -944,6 +1034,16 @@ const Root = () => (
     durationInFrames={FPS}
     defaultProps={{ tool: '', link: '', duration: 1, shot: null, readme: null, music: false, scenes: [], lines: [] } as ReelProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+  <Composition
+    id="Movie"
+    component={Movie}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={FPS}
+    defaultProps={{ duration: 1, music: false, series: '', beats: [] } as MovieProps & { duration: number }}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil((props as MovieProps).duration * FPS) })}
   />
   <Composition id="Thumb" component={Thumb} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{ tool: '', hook: '', layout: 'a', image: '', w: 1, h: 1 } as ThumbProps} />
   </>

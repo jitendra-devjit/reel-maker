@@ -63,6 +63,11 @@ def main(n=5):
                 continue
             d = json.loads(res.read_text(encoding="utf-8"))
             r.update(code=code, duration=d.get("durationSec"))
+            keep = DATA / "corpus"  # niji padhai-saamagri (git me nahi): asli bolne ka dhaancha seekhne ke liye
+            keep.mkdir(exist_ok=True)
+            (keep / f"{code}.md").write_text(f"{r.get('owner')} | {r.get('views')} views | {d.get('durationSec')} sec\n\ncaption: {d.get('caption') or r.get('caption', '')}\n\ntranscript:\n{d.get('transcript', '')}\n\nraw: {json.dumps({k: v for k, v in d.items() if k not in ('caption', 'transcript')}, ensure_ascii=False)[:1500]}", encoding="utf-8")
+            if (MEDIA / code / "sheet.jpg").exists():
+                shutil.copy(MEDIA / code / "sheet.jpg", keep / f"{code}.jpg")
             done.append(r)
             blocks.append(f"### {code} ({d.get('durationSec')} sec) owner={r.get('owner')} views={r.get('views')}\nsheet: {MEDIA / code / 'sheet.jpg'}\ncaption: {(d.get('caption') or r.get('caption', ''))[:600]}\ntranscript: {d.get('transcript', '')[:1800]}")
         if not blocks:

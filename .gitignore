@@ -12,3 +12,5 @@ node_modules/
 out/
 data/movie/
 docs/movie/learned/
+.venv-img/
+data/images/
