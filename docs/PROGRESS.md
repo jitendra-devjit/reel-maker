@@ -37,3 +37,5 @@
 - `reel-collector` agent (needykit collector ke upar), `study.py` (5 reels dekh kar `docs/learned/scripts.md`, `editing.md`; downloaded media delete), `toolbox.py` -> `docs/toolbox.md`, `thumbnail.py` + `Thumb` composition + `thumbnail-agent`, app me "thumbnail banao" button (3 option, chunna).
 - Jaanch: study 5 reels OK, app thumbnail flow OK. Collector tab chalega jab needykit `config.json` (setup-agent) bane.
 - Aage: collector pehli baar chalana (Instagram login), upload (YouTube/Instagram), weekly queue.
+- Needykit setup done (config.json local, gitignored). `reel-editor` agent bana (edit polish). RTK hook global laga (restart ke baad chalega).
+- Collector pehli baar chala: dashboard 77 reels; latest reel aipreneur_academy "Turn Claude into a /video editor" (15 repos) judi. Chat me 31 cards baaki. stars.py atka (stars purane).
