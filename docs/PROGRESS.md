@@ -39,3 +39,5 @@
 - Aage: collector pehli baar chalana (Instagram login), upload (YouTube/Instagram), weekly queue.
 - Needykit setup done (config.json local, gitignored). `reel-editor` agent bana (edit polish). RTK hook global laga (restart ke baad chalega).
 - Collector pehli baar chala: dashboard 77 reels; latest reel aipreneur_academy "Turn Claude into a /video editor" (15 repos) judi. Chat me 31 cards baaki. stars.py atka (stars purane).
+- Topic mode: needykit me tool na mile (movie, khabar) to `research.py topic_research` web search se facts + source page screenshot; `make_reel.py TOPIC_PROMPT`. Trial: Avengers Doomsday (out/avengers-doomsday, script-v1 lambi, script.json chhoti). Video abhi nahi. Poster/trailer nahi (copyright).
+- Ponytail 2 min reel-v6 ban gayi (broll images, Scene.broll in index.tsx); user ki raay baaki.

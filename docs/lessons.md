@@ -1,0 +1,1 @@
+- (ponytail v3) Research ki achhi images sirf kuch scenes me lagi; baaki images video me use hi nahi hui. Har scene me B-roll jaisa asli research image/code/page chalna chahiye, saari achhi images kaam me aaye.

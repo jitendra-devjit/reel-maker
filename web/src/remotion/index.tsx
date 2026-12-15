@@ -58,6 +58,7 @@ const STYLES: Record<string, Look> = {
 const LookContext = createContext<{ look: Look; accent: string }>({ look: STYLES.neon, accent: PINK });
 
 type Word = { text: string; start: number; end: number };
+export type Cut = { image: string; w: number; h: number; kind?: string; at: number; note?: string };
 export type Scene = {
   image?: string;
   asset?: string;
@@ -88,6 +89,7 @@ export type Scene = {
   good?: string[];
   bad?: string[];
   cmd?: string;
+  broll?: Cut[];
 };
 export type ReelProps = {
   style?: keyof typeof STYLES;
@@ -355,8 +357,8 @@ const Stat = ({ s }: { s: Scene }) => {
 const Row = ({ text, ok, delay }: { text: string; ok: boolean; delay: number }) => {
   const p = usePop(delay);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 30, marginBottom: 36, padding: '36px 40px', borderRadius: 30, background: ok ? '#123322' : '#3a1526', border: `4px solid ${ok ? LIME : PINK}`, transform: `translateX(${(1 - p) * (ok ? -1100 : 1100)}px)`, fontFamily: POPPINS, fontWeight: 800, fontSize: 48, color: '#fff' }}>
-      <span style={{ fontSize: 70, color: ok ? LIME : PINK }}>{ok ? '✓' : '!'}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 20, padding: '22px 34px', borderRadius: 26, background: ok ? '#123322' : '#3a1526', border: `4px solid ${ok ? LIME : PINK}`, transform: `translateX(${(1 - p) * (ok ? -1100 : 1100)}px)`, fontFamily: POPPINS, fontWeight: 800, fontSize: 40, color: '#fff' }}>
+      <span style={{ fontSize: 56, color: ok ? LIME : PINK }}>{ok ? '✓' : '!'}</span>
       {text}
     </div>
   );
@@ -370,7 +372,7 @@ const Verdict = ({ s }: { s: Scene }) => {
         <Sfx key={i} name="pop" at={10 + i * 18} volume={0.7} />
       ))}
       <Headline text={s.headline} accent={CYAN} />
-      <div style={{ position: 'absolute', top: 640, left: 80, right: 80 }}>
+      <div style={{ position: 'absolute', top: 400, left: 70, right: 70 }}>
         {rows.map((r, i) => (
           <Row key={r.t} text={r.t} ok={r.ok} delay={10 + i * 18} />
         ))}
@@ -452,6 +454,49 @@ const Shot = ({ s, frames }: { s: Scene; frames: number }) => {
     </>
   );
 };
+
+/* ---------- B-roll: asli research tasveer, scene ke upar quick cut (har cut ka 'at' scene ke andar sec me) ---------- */
+const BrollCut = ({ c, frames }: { c: Cut; frames: number }) => {
+  const frame = useCurrentFrame();
+  const { accent } = useContext(LookContext);
+  const p = usePop(0, 15);
+  const q = usePop(8);
+  const width = 960;
+  const full = (width * c.h) / c.w;
+  const height = Math.min(860, full);
+  const fixed = c.kind === 'repo' || c.kind === 'site';
+  const scroll = fixed ? 0 : interpolate(frame, [8, Math.max(20, frames - 4)], [0, height - full], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const zoom = full > height && !fixed ? 1 : interpolate(frame, [0, frames], [1, 1.06]);
+  const top = 360 + (880 - height) / 2;
+  return (
+    <>
+      <Sfx name="whoosh" volume={0.35} />
+      <AbsoluteFill style={{ top: 340, height: 1040, bottom: 'auto', background: '#0a0612f0', opacity: Math.min(1, p * 2) }} />
+      <Card style={{ top, left: 60, width, height, borderColor: accent, borderRadius: 30, transform: `scale(${p * zoom}) rotate(${(1 - p) * -4}deg)`, boxShadow: `0 30px 90px #000c, 0 0 60px ${accent}55` }}>
+        <Img src={staticFile(c.image)} style={{ width: '100%', display: 'block', transform: `translateY(${scroll}px)` }} />
+      </Card>
+      {c.note ? (
+        <div style={{ position: 'absolute', top: Math.min(1290, top + height + 24), width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${q})` }}>
+          <span style={{ maxWidth: 940, textAlign: 'center', padding: '14px 36px', borderRadius: 50, background: accent, color: INK, fontFamily: POPPINS, fontWeight: 800, fontSize: 38 }}>{c.note}</span>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+const Broll = ({ cuts, frames }: { cuts: Cut[]; frames: number }) => (
+  <>
+    {cuts.map((c, i) => {
+      const from = Math.round(c.at * FPS);
+      const to = i + 1 < cuts.length ? Math.round(cuts[i + 1].at * FPS) : frames;
+      return (
+        <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}>
+          <BrollCut c={c} frames={Math.max(1, to - from)} />
+        </Sequence>
+      );
+    })}
+  </>
+);
 
 /* ---------- chhote icons ---------- */
 const Icon = ({ name, size, color }: { name: 'star' | 'heart' | 'save' | 'follow' | 'comment'; size: number; color: string }) => (
@@ -789,6 +834,7 @@ const Reel = ({ style, tool, link, shot, readme, music, scenes, lines }: ReelPro
               {s.visual === 'verdict' ? <Verdict s={s} /> : null}
               {s.visual === 'command' ? <Command s={s} /> : null}
               {s.visual === 'cta' ? <Cta s={s} link={link} /> : null}
+              {s.broll ? <Broll cuts={s.broll} frames={frames} /> : null}
             </Punch>
             </LookContext.Provider>
           </Sequence>
@@ -808,11 +854,7 @@ const Reel = ({ style, tool, link, shot, readme, music, scenes, lines }: ReelPro
         </AbsoluteFill>
       ) : null}
       <Captions lines={lines} />
-      <div style={{ position: 'absolute', top: 100, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-        <span style={{ padding: '8px 34px', borderRadius: 60, background: look.fg, color: look.ink, fontFamily: POPPINS, fontWeight: 800, fontSize: 36, border: look.fg === '#fff' ? 'none' : `4px solid ${look.fg}` }}>{tool}</span>
-      </div>
       <div style={{ position: 'absolute', top: 0, left: 0, height: 14, background: LIME, width: `${(frame / durationInFrames) * 100}%` }} />
-      <div style={{ position: 'absolute', top: 1640, width: '100%', textAlign: 'center', fontFamily: POPPINS, fontSize: 30, color: look.sub }}>AI voice</div>
     </AbsoluteFill>
     </LookContext.Provider>
   );
