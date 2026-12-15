@@ -818,7 +818,81 @@ const Reel = ({ style, tool, link, shot, readme, music, scenes, lines }: ReelPro
   );
 };
 
+/* ---------- thumbnail: asli screenshot, flat rang, chhapai jaisi bunavat; AI wala chamak nahi ---------- */
+const lum = (hex: string) => {
+  const c = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16));
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+};
+
+export type ThumbProps = { style?: string; tool: string; hook: string; badge?: string; tag?: string; layout: 'a' | 'b' | 'c'; image: string; w: number; h: number };
+
+const Thumb = ({ style, tool, hook, badge, tag, layout, image, w, h }: ThumbProps) => {
+  const look = STYLES[style ?? 'neon'] ?? STYLES.neon;
+  const bg = layout === 'c' ? look.ink : look.accents[0];
+  const dark = lum(bg) < 0.55;
+  const ink = dark ? '#fff' : '#111';
+  const pop = layout === 'c' ? look.accents[0] : look.accents[1] ?? '#fff';
+  const words = hook.toUpperCase().split(' ').filter(Boolean).slice(0, 3);
+  const longest = Math.max(3, ...words.map((x) => x.length));
+  const size = Math.min(layout === 'b' ? 250 : 220, Math.floor(920 / (0.5 * longest)), Math.floor(560 / (0.98 * Math.max(1, words.length))));
+  const textH = Math.round(words.length * size * 0.98);
+  const cardW = layout === 'b' ? 860 : 960;
+  const cardH = layout === 'a' ? 740 : layout === 'b' ? 560 : Math.min(620, Math.max(220, Math.round((960 * h) / w) + 40));
+  const shownH = Math.min(cardH, Math.round((cardW * h) / w));
+  const img = image ? <Img src={staticFile(image)} style={{ width: '100%', display: 'block' }} /> : null;
+  const text = (
+    <div style={{ fontFamily: ANTON, fontSize: size, lineHeight: 0.98, textTransform: 'uppercase', color: layout === 'c' ? pop : ink }}>
+      {words.map((x, i) => (
+        <div key={i} style={{ display: 'block', width: 'fit-content' }}>
+          <span style={i === words.length - 1 && layout !== 'c' ? { background: pop, color: lum(pop) < 0.55 ? '#fff' : '#111', padding: '0 18px', display: 'inline-block', transform: 'rotate(-1.5deg)' } : {}}>{x}</span>
+        </div>
+      ))}
+    </div>
+  );
+  const card = (
+    <div style={{ position: 'absolute', left: (1080 - cardW) / 2, top: layout === 'a' ? 270 : layout === 'b' ? 1000 : 330 + textH + 70, width: cardW, height: shownH, background: '#111', border: `8px solid ${layout === 'c' ? pop : '#111'}`, boxShadow: layout === 'c' ? 'none' : '16px 16px 0 #111', transform: `rotate(${layout === 'a' ? -2.5 : layout === 'b' ? 3 : 0}deg)`, overflow: 'hidden' }}>
+      {img}
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ background: bg, color: ink }}>
+      {layout === 'a' ? (
+        <>
+          {card}
+          <div style={{ position: 'absolute', left: 70, top: 1070 }}>{text}</div>
+        </>
+      ) : null}
+      {layout === 'b' ? (
+        <>
+          <div style={{ position: 'absolute', left: 70, top: 260 }}>{text}</div>
+          {card}
+        </>
+      ) : null}
+      {layout === 'c' ? (
+        <>
+          <div style={{ position: 'absolute', left: 70, top: 330 }}>{text}</div>
+          {card}
+          {tag ? (
+            <div style={{ position: 'absolute', left: 70, top: 330 + textH + 70 + shownH + 90, padding: '26px 54px', background: pop, color: '#111', fontFamily: POPPINS, fontWeight: 800, fontSize: 62, borderRadius: 18, transform: 'rotate(-2deg)' }}>{tag}</div>
+          ) : null}
+        </>
+      ) : null}
+      {badge ? (
+        <div style={{ position: 'absolute', right: 40, top: layout === 'a' ? 270 + shownH - 150 : layout === 'b' ? 1000 + shownH - 170 : 250, width: 230, height: 250, borderRadius: 250, background: layout === 'c' ? pop : '#111', color: layout === 'c' ? '#111' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: ANTON, fontSize: 56, lineHeight: 1.05, transform: 'rotate(10deg)', border: layout === 'c' ? '6px solid #111' : `6px solid ${pop}`, padding: 20 }}>
+          {badge}
+        </div>
+      ) : null}
+      <div style={{ position: 'absolute', ...(layout === 'b' ? { left: 70 } : { right: 70 }), bottom: 250, fontFamily: POPPINS, fontWeight: 800, fontSize: 44, padding: '10px 30px', borderRadius: 60, background: layout === 'c' ? '#fff' : '#111', color: layout === 'c' ? '#111' : '#fff' }}>{tool}</div>
+      <AbsoluteFill style={{ opacity: 0.1, mixBlendMode: 'multiply', pointerEvents: 'none' }}>
+        <svg width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" /></filter><rect width="1080" height="1920" filter="url(#n)" /></svg>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 const Root = () => (
+  <>
   <Composition
     id="Reel"
     component={Reel}
@@ -829,6 +903,8 @@ const Root = () => (
     defaultProps={{ tool: '', link: '', duration: 1, shot: null, readme: null, music: false, scenes: [], lines: [] } as ReelProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
+  <Composition id="Thumb" component={Thumb} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{ tool: '', hook: '', layout: 'a', image: '', w: 1, h: 1 } as ThumbProps} />
+  </>
 );
 
 registerRoot(Root);

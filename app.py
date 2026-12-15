@@ -18,6 +18,8 @@ from pydantic import BaseModel
 
 from make_reel import ROOT, check_script, review_script, slug, write_script
 from research import research
+from thumbnail import choose as choose_thumb
+from thumbnail import make as make_thumbs
 
 OUT = ROOT / "out"
 app = FastAPI()
@@ -95,6 +97,8 @@ def reel(name: str):
     found = path.parent / "research" / "research.json"
     return {
         "assets": json.loads(found.read_text(encoding="utf-8"))["assets"] if found.exists() else [],
+        "thumbs": [f"thumb-{k}.png" for k in "abc" if (path.parent / f"thumb-{k}.png").exists()],
+        "thumbnail": (path.parent / "thumbnail.png").exists(),
         "script": json.loads(path.read_text(encoding="utf-8")),
         "review": json.loads(review.read_text(encoding="utf-8")) if review.exists() else None,
         "videos": [v.name for v in videos],
@@ -107,6 +111,14 @@ def asset(name: str, file: str):
     if not re.fullmatch(r"\w+\.png", file) or not path.exists():
         raise HTTPException(404)
     return FileResponse(path, media_type="image/png")
+
+
+@app.get("/thumb/{name}/{file}")
+def thumb(name: str, file: str):
+    path = folder(name) / file
+    if not re.fullmatch(r"thumb(nail|-[abc])\.png", file) or not path.exists():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/video/{name}/{file}")
@@ -168,6 +180,32 @@ def feedback(name: str, body: Feedback):
         note(ROOT / "lessons.md", f"- {line}")
 
     return start(name, work)
+
+
+@app.post("/api/reel/{name}/thumbnail")
+def thumbnail(name: str):
+    """Reel pakki: user ne haan ki, ab thumbnail agent ke 3 design."""
+    script_of(name)
+    if not list(folder(name).glob("reel-v*.mp4")):
+        raise HTTPException(400, "pehle video banao")
+
+    def work():
+        job.update(msg="thumbnail: hook likh raha hai aur 3 design bana raha hai...")
+        for f in folder(name).glob("thumb*.png"):
+            f.unlink()
+        make_thumbs(name)
+
+    return start(name, work)
+
+
+@app.post("/api/reel/{name}/thumbnail/{which}")
+def pick_thumbnail(name: str, which: str):
+    script_of(name)
+    try:
+        choose_thumb(name, which)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
 
 
 @app.post("/api/reel/{name}/render")

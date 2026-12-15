@@ -47,7 +47,7 @@ headline 2-4 shabd. Sirf neeche di jaankari; number ya dawa apne se mat banao. N
 
 def guides():
     """Video ke niyam aur user ki ab tak ki pasand: har nayi script inhe padhti hai."""
-    parts = [(ROOT / f).read_text(encoding="utf-8")[-3500:] if f == "lessons.md" else (ROOT / f).read_text(encoding="utf-8")[:3500] for f in ("docs/script-guide.md", "docs/reel-craft.md", "docs/trends.md", "lessons.md") if (ROOT / f).exists()]
+    parts = [(ROOT / f).read_text(encoding="utf-8")[-3500:] if f == "lessons.md" else (ROOT / f).read_text(encoding="utf-8")[:3500] for f in ("docs/script-guide.md", "docs/reel-craft.md", "docs/trends.md", "docs/learned/scripts.md", "lessons.md") if (ROOT / f).exists()]
     return "In niyamon aur user ki pasand ko maano:\n" + "\n".join(parts) + "\nTool ki jaankari:\n"
 
 

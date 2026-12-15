@@ -32,3 +32,8 @@
 - 2026-12-14: code public GitHub par push (remotion-best-practices skill bahar).
 - 2026-12-14 (raat 3 baje): render GPU par (--gl=angle), poori video lagbhag 1 min. Kal: ponytail ki research wali script (asli tasveerein) ki video abhi nahi bani; app wali purani videos usse pehle ki hain.
 - 2026-12-15: 8 look, director.py (look + format), trends.py (khud update), reel-director skill, 15 resources (docs/resources.md). Caveman ki nayi script (out/caveman) taiyar, video user ki haan par.
+
+## Collector + helper + thumbnail (Dec 2026)
+- `reel-collector` agent (needykit collector ke upar), `study.py` (5 reels dekh kar `docs/learned/scripts.md`, `editing.md`; downloaded media delete), `toolbox.py` -> `docs/toolbox.md`, `thumbnail.py` + `Thumb` composition + `thumbnail-agent`, app me "thumbnail banao" button (3 option, chunna).
+- Jaanch: study 5 reels OK, app thumbnail flow OK. Collector tab chalega jab needykit `config.json` (setup-agent) bane.
+- Aage: collector pehli baar chalana (Instagram login), upload (YouTube/Instagram), weekly queue.

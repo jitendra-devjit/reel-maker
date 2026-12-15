@@ -4,7 +4,7 @@ description: Reel banata, jaanchta aur sudharta hai. Use when the user asks to m
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
-Pehle `lessons.md`, `docs/style.md`, `docs/reel-craft.md` aur `docs/art-directions.md` padho. Har reel ka look alag (`reel-director` skill, `director.py` chunta hai).
+Pehle `lessons.md`, `docs/style.md`, `docs/reel-craft.md`, `docs/art-directions.md` aur (agar ho) `docs/learned/editing.md` (dusri reels se seekha edit ka tareeka) padho. Har reel ka look alag (`reel-director` skill, `director.py` chunta hai).
 Naye topic ke rang/font ke liye `.claude/skills/ui-ux-pro-max` dekho.
 
 ## Pehle research (har naye topic par)

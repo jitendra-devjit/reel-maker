@@ -33,6 +33,7 @@
   .scene label { display: block; font-size: 12px; color: var(--dim); margin: 8px 0 3px; } .scene label:first-child { margin-top: 0; }
   .score { display: inline-block; padding: 4px 14px; border-radius: 30px; font-weight: 800; background: #c6ff3d22; color: var(--lime); }
   .score.low { background: #ff3d8122; color: var(--pink); }
+  #thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #thumbs button { padding: 0; background: none; border: 3px solid var(--line); border-radius: 10px; overflow: hidden; } #thumbs button.on { border-color: var(--lime); } #thumbs img { width: 100%; display: block; } .hint { color: var(--dim); font-size: 13px; margin: 6px 0; }
   #gallery { display: flex; gap: 10px; overflow-x: auto; } #gallery img { height: 140px; border-radius: 8px; border: 1px solid var(--line); }
   .pick { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; display: block; }
   #review p { white-space: pre-wrap; color: var(--dim); max-height: 220px; overflow-y: auto; }
@@ -96,6 +97,8 @@
           <div id="videoBox" hidden>
             <p><select id="videos"></select></p>
             <video id="player" controls playsinline preload="metadata"></video>
+            <p><button id="thumb" class="go" style="font-size:15px;padding:12px">✓ Reel pakki hai, thumbnail banao</button></p>
+            <div id="thumbBox" hidden><p class="hint">Ek chuno. Ye reel ka cover banega.</p><div id="thumbs"></div></div>
             <p><textarea id="videoFeedback" rows="2" placeholder="Video me kya badalna hai?"></textarea></p>
             <button id="note" class="ghost">Feedback save karo</button>
           </div>
@@ -156,9 +159,23 @@ async function open(name) {
     return el('div', { className: 'scene' }, el('div', { className: 'tag' }, el('b', { textContent: i + 1 }), s.visual), fields);
   }));
   $('videoBox').hidden = !data.videos.length;
+  showThumbs(data);
   $('videos').replaceChildren(...data.videos.map((v, i) => el('option', { value: v, textContent: i ? v : v + ' (sabse nayi)' })));
   $('editor').hidden = false;
   play();
+}
+function showThumbs(data) {
+  $('thumbBox').hidden = !data.thumbs.length;
+  $('thumbs').replaceChildren(...data.thumbs.map((f) => {
+    const b = el('button', {}, el('img', { src: `/thumb/${current}/${f}?t=${Date.now()}`, alt: f }));
+    b.onclick = run(async () => {
+      await api(`/api/reel/${current}/thumbnail/${f[6]}`, 'POST');
+      for (const x of $('thumbs').children) x.className = '';
+      b.className = 'on';
+      toast('✓ Thumbnail chun liya');
+    });
+    return b;
+  }));
 }
 function play() { if ($('videos').value) $('player').src = `/video/${current}/${$('videos').value}`; }
 async function save() { if (dirty) { await api('/api/reel/' + current, 'PUT', script); dirty = false; } }
@@ -166,15 +183,17 @@ async function save() { if (dirty) { await api('/api/reel/' + current, 'PUT', sc
 /* kaam kahan pahuncha: server ki aakhri line se */
 function progress(job) {
   const stage = job.msg.match(/^(\d)\/5/), frames = job.msg.match(/Rendered (\d+)\/(\d+)/), encoding = /Encoded/.test(job.msg);
-  const isVideo = stage || frames || encoding || /awaaz:/.test(job.msg) || shown === 'video';
+  const isVideo = !/^thumbnail/.test(job.msg) && (stage || frames || encoding || /awaaz:/.test(job.msg) || shown === 'video');
   shown = isVideo ? 'video' : 'script';
-  const steps = isVideo ? ['Awaaz', 'Captions', 'Tasveerein', 'Video'] : ['Research', 'Script likhna', 'Reviewer ki jaanch'];
+  const isThumb = /^thumbnail/.test(job.msg);
+  if (isThumb) shown = 'thumb';
+  const steps = shown === 'thumb' ? ['Hook aur tasveer', '3 design'] : isVideo ? ['Awaaz', 'Captions', 'Tasveerein', 'Video'] : ['Research', 'Script likhna', 'Reviewer ki jaanch'];
   let now = 0, pct = 8;
   if (!isVideo) { if (/reviewer/i.test(job.msg)) { now = 2; pct = 70; } else if (/^research/.test(job.msg)) pct = 15; else { now = 1; pct = 40; } }
   else if (frames) { now = 3; pct = 40 + Math.round(55 * frames[1] / frames[2]); }
   else if (encoding) { now = 3; pct = 96; }
   else if (stage) { now = [0, 0, 0, 1, 2, 3][stage[1]] ?? 0; pct = [5, 8, 12, 20, 30, 40][stage[1]] ?? 40; }
-  $('doing').textContent = `${job.slug}: ${isVideo ? 'video ban rahi hai' : 'script ban rahi hai'}` + (frames ? ` · frame ${frames[1]}/${frames[2]}` : '');
+  $('doing').textContent = `${job.slug}: ${shown === 'thumb' ? 'thumbnail ban rahe hain' : isVideo ? 'video ban rahi hai' : 'script ban rahi hai'}` + (frames ? ` · frame ${frames[1]}/${frames[2]}` : '');
   $('fill').style.width = Math.max(pct, parseFloat($('fill').style.width) || 0) + '%';
   $('steps').replaceChildren(...steps.map((t, i) => el('span', { className: i < now ? 'done' : i === now ? 'now' : '', textContent: (i < now ? '✓ ' : '') + t })));
 }
@@ -194,7 +213,7 @@ async function poll() {
     mark();
   }
   busy = job.busy;
-  for (const id of ['make', 'save', 'rewrite', 'render']) $(id).disabled = busy;
+  for (const id of ['make', 'save', 'rewrite', 'render', 'thumb']) $(id).disabled = busy;
   $('progress').hidden = !busy;
   if (busy) {
     if (!wasBusy || !since) { since = Date.now(); shown = ''; $('fill').style.width = '0'; }
@@ -239,6 +258,10 @@ $('rewrite').onclick = run(async () => {
 $('render').onclick = run(async () => {
   await save();
   await api(`/api/reel/${current}/render`, 'POST');
+  await started();
+});
+$('thumb').onclick = run(async () => {
+  await api(`/api/reel/${current}/thumbnail`, 'POST');
   await started();
 });
 $('note').onclick = run(async () => {
