@@ -5,60 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reel Maker</title>
 <style>
-  :root { color-scheme: dark; --bg: #0a0a12; --panel: #13141f; --line: #25273a; --text: #eef0ff; --dim: #9298b8; --violet: #7c4dff; --lime: #c6ff3d; --pink: #ff3d81; }
+  :root { color-scheme: dark; --bg: #0b0b0d; --panel: #141417; --raise: #1c1c21; --line: #26262c; --text: #f5f5f6; --dim: #9b9ba6; --accent: #ff5a36; --accent-ink: #1a0600; --ok: #6ee7a0; --warn: #ffb020; --bad: #ff5d6c;
+    --violet: var(--accent); --lime: var(--ok); --pink: var(--bad); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: radial-gradient(900px 500px at 80% -10%, #7c4dff2e, transparent), var(--bg); color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
-  header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #0a0a12ee; backdrop-filter: blur(8px); z-index: 5; }
-  .logo { font-weight: 800; font-size: 20px; margin-right: auto; } .logo b { color: var(--lime); }
-  input, textarea, select { width: 100%; background: #0e0f19; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #0b0b0dd9; backdrop-filter: blur(14px); z-index: 5; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; margin-right: auto; }
+  .logo i { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+  .logo i::after { content: ""; border-left: 9px solid var(--accent-ink); border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 2px; }
+  .logo b { color: var(--dim); font-weight: 500; }
+  input, textarea, select { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; transition: border-color .15s, box-shadow .15s; }
   textarea { resize: vertical; }
-  input:focus, textarea:focus, select:focus { outline: 2px solid var(--violet); border-color: transparent; }
-  #tool { width: 260px; }
-  button { background: var(--violet); color: #fff; border: 0; border-radius: 10px; padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .1s, filter .15s; }
-  button:hover:not(:disabled) { filter: brightness(1.15); } button:active:not(:disabled) { transform: scale(.97); }
+  input:focus, textarea:focus, select:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px #ff5a3626; }
+  #tool { width: 280px; }
+  button { background: var(--raise); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+  button:hover:not(:disabled) { background: #26262d; border-color: #35353d; } button:active:not(:disabled) { transform: scale(.98); }
   button:disabled { opacity: .35; cursor: not-allowed; }
-  button.go { background: var(--lime); color: #101400; font-size: 17px; width: 100%; padding: 15px; }
-  button.ghost { background: transparent; border: 1px solid var(--line); }
-  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: auto; padding: 24px 28px; }
-  nav h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
-  nav button { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); margin-bottom: 8px; text-transform: capitalize; }
-  nav button.on { border-color: var(--violet); background: #7c4dff33; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-  .panel h2 { margin: 0 0 14px; font-size: 16px; }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+  header #make { background: var(--accent); border-color: transparent; color: var(--accent-ink); } header #make:hover:not(:disabled) { background: #ff7455; }
+  button.go { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-size: 16px; width: 100%; padding: 14px; } button.go:hover:not(:disabled) { background: #ff7455; border-color: transparent; }
+  button.ghost { background: transparent; }
+  .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; max-width: 1440px; margin: auto; padding: 28px; }
+  nav { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; }
+  nav h3 { margin: 0 0 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+  nav button { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-left: 2px solid var(--line); border-radius: 0 8px 8px 0; margin-bottom: 2px; padding: 9px 14px; text-transform: capitalize; font-weight: 500; color: var(--dim); }
+  nav button:hover:not(:disabled) { background: var(--panel); color: var(--text); border-color: #35353d; }
+  nav button.on { border-left-color: var(--accent); background: var(--panel); color: var(--text); font-weight: 600; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
   .side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; }
-  .scene { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; }
-  .tag { font-size: 12px; font-weight: 700; color: var(--lime); text-transform: uppercase; } .tag b { display: block; font-size: 26px; color: var(--dim); }
-  .scene label { display: block; font-size: 12px; color: var(--dim); margin: 8px 0 3px; } .scene label:first-child { margin-top: 0; }
-  .score { display: inline-block; padding: 4px 14px; border-radius: 30px; font-weight: 800; background: #c6ff3d22; color: var(--lime); }
-  .score.low { background: #ff3d8122; color: var(--pink); }
-  #thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #thumbs button { padding: 0; background: none; border: 3px solid var(--line); border-radius: 10px; overflow: hidden; } #thumbs button.on { border-color: var(--lime); } #thumbs img { width: 100%; display: block; } .hint { color: var(--dim); font-size: 13px; margin: 6px 0; }
-  #gallery { display: flex; gap: 10px; overflow-x: auto; } #gallery img { height: 140px; border-radius: 8px; border: 1px solid var(--line); }
-  .pick { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; display: block; }
-  #review p { white-space: pre-wrap; color: var(--dim); max-height: 220px; overflow-y: auto; }
-  video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 14px; margin-top: 10px; }
-  .empty { text-align: center; padding: 70px 20px; color: var(--dim); } .empty strong { display: block; font-size: 24px; color: var(--text); margin-bottom: 6px; }
-  #progress { border-color: var(--violet); }
-  .head { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; } #clock { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
-  .spin { width: 20px; height: 20px; border: 3px solid #7c4dff44; border-top-color: var(--lime); border-radius: 50%; animation: spin .8s linear infinite; }
+  .side .panel { padding: 18px; }
+  .scene { border-top: 1px solid var(--line); padding: 18px 0; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; } .scene:first-of-type { border-top: 0; padding-top: 4px; }
+  .tag { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; } .tag b { display: block; font-size: 30px; line-height: 1.1; color: var(--text); opacity: .85; font-weight: 700; letter-spacing: -.02em; }
+  .scene label { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 4px; } .scene label:first-child { margin-top: 0; }
+  .score { padding: 3px 12px; border-radius: 30px; font-weight: 700; font-size: 12px; letter-spacing: 0; text-transform: none; background: #6ee7a01f; color: var(--ok); }
+  .score.low { background: #ff5d6c1f; color: var(--bad); }
+  #thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #thumbs button { padding: 0; background: none; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; } #thumbs button.on { border-color: var(--accent); box-shadow: 0 0 0 3px #ff5a3633; } #thumbs img { width: 100%; display: block; } .hint { color: var(--dim); font-size: 13px; margin: 8px 0; }
+  #gallery { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; } #gallery img { height: 150px; border-radius: 10px; border: 1px solid var(--line); transition: transform .15s; } #gallery a:hover img { transform: translateY(-2px); }
+  .pick { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 8px; display: block; border: 1px solid var(--line); }
+  #review p { white-space: pre-wrap; color: var(--dim); max-height: 240px; overflow-y: auto; margin: 0; font-size: 14px; }
+  video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 18px; margin: 10px 0 4px; border: 1px solid var(--line); }
+  .empty { text-align: center; padding: 90px 20px; color: var(--dim); border-style: dashed; background: transparent; } .empty strong { display: block; font-size: 26px; letter-spacing: -.02em; color: var(--text); margin-bottom: 8px; }
+  #progress { border-color: #ff5a3666; background: linear-gradient(180deg, #ff5a360d, var(--panel)); }
+  .head { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; } #clock { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .spin { width: 18px; height: 18px; border: 2.5px solid #ff5a3633; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .bar { height: 10px; background: #0e0f19; border-radius: 10px; overflow: hidden; margin: 14px 0; }
-  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--lime)); border-radius: 10px; transition: width .6s; }
-  #steps { display: flex; flex-wrap: wrap; gap: 8px; }
-  #steps span { padding: 4px 12px; border-radius: 30px; border: 1px solid var(--line); color: var(--dim); font-size: 13px; }
-  #steps span.done { border-color: #c6ff3d55; color: var(--lime); } #steps span.now { background: var(--violet); color: #fff; border-color: transparent; }
-  .banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; white-space: pre-wrap; background: #ff3d8122; border: 1px solid var(--pink); }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--lime); color: #101400; font-weight: 700; padding: 12px 22px; border-radius: 30px; box-shadow: 0 10px 40px #000a; z-index: 9; }
-  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
-  @media (max-width: 700px) { .shell { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } #tool { width: 100%; } .scene { grid-template-columns: 1fr; } }
+  .bar { height: 6px; background: var(--raise); border-radius: 10px; overflow: hidden; margin: 14px 0; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 10px; transition: width .6s; }
+  #steps { display: flex; flex-wrap: wrap; gap: 6px; }
+  #steps span { padding: 3px 12px; border-radius: 30px; border: 1px solid var(--line); color: var(--dim); font-size: 12.5px; }
+  #steps span.done { border-color: #6ee7a044; color: var(--ok); } #steps span.now { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  .banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; white-space: pre-wrap; background: #ff5d6c14; border: 1px solid #ff5d6c66; color: #ffc9ce; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: #0b0b0d; font-weight: 600; padding: 11px 22px; border-radius: 30px; box-shadow: 0 10px 40px #000a; z-index: 9; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #2c2c33; border-radius: 10px; border: 2px solid var(--bg); }
+  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } .side { position: static; max-height: none; } nav { position: static; max-height: none; } }
+  @media (max-width: 700px) { .shell { grid-template-columns: 1fr; padding: 16px; gap: 16px; } header { padding: 12px 16px; } #tool { width: 100%; } .scene { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">🎬 Reel <b>Maker</b></div>
+  <div class="logo"><i></i>Reel <b>Maker</b></div>
   <input id="tool" placeholder="Tool ka naam, jaise RTK">
-  <button id="make">+ Nayi script</button>
+  <button id="make">Nayi script</button>
 </header>
 
 <div class="shell">
@@ -97,7 +106,7 @@
           <div id="videoBox" hidden>
             <p><select id="videos"></select></p>
             <video id="player" controls playsinline preload="metadata"></video>
-            <p><button id="thumb" class="go" style="font-size:15px;padding:12px">✓ Reel pakki hai, thumbnail banao</button></p>
+            <p><button id="thumb" class="go" style="font-size:14px;padding:11px;background:var(--raise);color:var(--text);border:1px solid var(--line)">✓ Reel pakki hai, thumbnail banao</button></p>
             <div id="thumbBox" hidden><p class="hint">Ek chuno. Ye reel ka cover banega.</p><div id="thumbs"></div></div>
             <p><textarea id="videoFeedback" rows="2" placeholder="Video me kya badalna hai?"></textarea></p>
             <button id="note" class="ghost">Feedback save karo</button>
