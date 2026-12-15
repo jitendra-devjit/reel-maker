@@ -184,6 +184,47 @@ def research(topic, folder):
     return data
 
 
+def more_shots(folder, limit=4):
+    """Topic research ke sources ki aur asli tasveerein (page ke alag hisse), bina nayi web search ke."""
+    from playwright.sync_api import sync_playwright
+
+    out = Path(folder) / "research"
+    path = out / "research.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    have = {a["file"] for a in data["assets"]}
+    n = len(have)
+
+    def add(name, desc, shoot):
+        nonlocal n
+        if name in have:
+            return
+        try:
+            shoot(str(out / name))
+            w, h = struct.unpack(">II", (out / name).read_bytes()[16:24])
+            data["assets"].append({"file": name, "kind": "site", "desc": desc[:300], "w": w, "h": h})
+            have.add(name)
+            n += 1
+        except Exception as e:
+            print(name, "nahi mili:", str(e).splitlines()[0])
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1080, "height": 1350})
+        for i, url in enumerate([u for u in data.get("sources", []) if str(u).startswith("https://")][:limit], 1):
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(2500)
+            except Exception as e:
+                print(url, "nahi khula:", str(e).splitlines()[0])
+                continue
+            host = re.sub(r"^https://(www\.)?", "", url).split("/")[0]
+            add(f"src{i}.png", f"{host}: {url}", lambda f: page.screenshot(path=f))
+            add(f"src{i}b.png", f"{host} (neeche ka hissa)", lambda f: (page.mouse.wheel(0, 1500), page.wait_for_timeout(800), page.screenshot(path=f)))
+        browser.close()
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return data
+
+
 if __name__ == "__main__":
     name = re.sub(r"[^a-z0-9]+", "-", sys.argv[1].lower()).strip("-")
     d = research(sys.argv[1], ROOT / "out" / name)

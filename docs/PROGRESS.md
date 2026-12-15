@@ -41,3 +41,4 @@
 - Collector pehli baar chala: dashboard 77 reels; latest reel aipreneur_academy "Turn Claude into a /video editor" (15 repos) judi. Chat me 31 cards baaki. stars.py atka (stars purane).
 - Topic mode: needykit me tool na mile (movie, khabar) to `research.py topic_research` web search se facts + source page screenshot; `make_reel.py TOPIC_PROMPT`. Trial: Avengers Doomsday (out/avengers-doomsday, script-v1 lambi, script.json chhoti). Video abhi nahi. Poster/trailer nahi (copyright).
 - Ponytail 2 min reel-v6 ban gayi (broll images, Scene.broll in index.tsx); user ki raay baaki.
+- Movie reels ALAG system: skill movie-reel, agents movie-reel-agent + movie-collector, movie_study.py, movie_dash.py (data/movie/dashboard.html), docs/movie/ (style, lessons, memory, learned). Channel: dimagwala.official (6 reels padhi). Doomsday script naye tareeke se; video baaki (user ki haan).

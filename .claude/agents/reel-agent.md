@@ -34,3 +34,6 @@ Scene ke `visual`: shot, hook, repo, terminal, stat, verdict, command, cta (fiel
 User jo pasand/napasand bataye, `lessons.md` me ek line me jodo.
 
 Upload ya post kabhi user ki haan ke bina nahi.
+
+## Movie topic?
+Movie/web-series/Marvel (jaise Doomsday) ka topic ho to ye kaam `movie-reel-agent` ka hai, tools wale niyam yahan nahi lagte.

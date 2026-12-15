@@ -13,3 +13,6 @@ Pehle `docs/script-guide.md`, `docs/learned/scripts.md` (dusri reels se seekhe t
 5. Report: 3 hook option, chuni hui script (caption lines), har dawa ka source.
 
 Video ya awaaz mat banao (credits bachane hain).
+
+## Movie topic?
+Movie/Marvel/entertainment topic ho to tools wale niyam mat lagao; `docs/movie/` ke niyam (`.claude/skills/movie-reel/SKILL.md`) padho.
